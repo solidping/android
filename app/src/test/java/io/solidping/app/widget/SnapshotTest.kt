@@ -39,6 +39,14 @@ class SnapshotTest {
     }
 
     @Test
+    fun `the figure counts the checks at the worst status`() {
+        assertEquals(1, snapshot().figure)
+        assertEquals(2, snapshot().copy(down = 0).figure)
+        assertEquals(5, snapshot().copy(down = 0, degraded = 0).figure)
+        assertEquals(0, snapshot().copy(up = 0, down = 0, degraded = 0, enabled = 0).figure)
+    }
+
+    @Test
     fun `survives storage`() {
         assertEquals(snapshot(), Snapshot.fromJson(snapshot().toJson()))
         assertNull(Snapshot.fromJson(null))

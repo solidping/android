@@ -19,10 +19,12 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -43,6 +45,8 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -69,15 +73,32 @@ object WidgetState {
     }
 }
 
+/** Below it, [StatusRow] would cut its texts. */
+private val ROW_MIN_WIDTH = 170.dp
+
+/** Below it, [StatusTile] has no room for its word. */
+private val WORD_MIN_WIDTH = 72.dp
+
+/** Below it, [StatusTile] has no room for three lines. */
+private val TILE_MIN_HEIGHT = 72.dp
+
 /** Up or down, at a glance. */
 class StatusWidget : GlanceAppWidget() {
+    // The layout depends on the size the user gave it: one cell shows a single number.
+    override val sizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         WidgetState.load(context)
         provideContent {
             val state by WidgetState.flow.collectAsState()
-            Frame(page = "/d/") {
+            val small = LocalSize.current.width < ROW_MIN_WIDTH
+            Frame(page = "/d/", small = small) {
                 val snapshot = state.snapshot
-                if (snapshot == null) Placeholder(state.signedIn) else StatusRow(snapshot)
+                when {
+                    snapshot == null -> Placeholder(state.signedIn, small)
+                    small -> StatusTile(snapshot)
+                    else -> StatusRow(snapshot)
+                }
             }
         }
     }
@@ -105,19 +126,55 @@ class IncidentsWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun Frame(page: String, content: @Composable () -> Unit) {
+private fun Frame(page: String, small: Boolean = false, content: @Composable () -> Unit) {
     Box(
         GlanceModifier.fillMaxSize().appWidgetBackground().background(color(R.color.surface)).cornerRadius(20.dp)
-            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .padding(horizontal = if (small) 4.dp else 14.dp, vertical = if (small) 4.dp else 8.dp)
             .clickable(actionStartActivity(MainActivity.open(LocalContext.current, page))),
-        contentAlignment = Alignment.CenterStart,
+        contentAlignment = if (small) Alignment.Center else Alignment.CenterStart,
     ) { content() }
 }
 
 @Composable
-private fun Placeholder(signedIn: Boolean) {
-    val text = if (signedIn) R.string.widget_loading else R.string.widget_signed_out
+private fun Placeholder(signedIn: Boolean, small: Boolean = false) {
+    val text = when {
+        signedIn -> R.string.widget_loading
+        small -> R.string.widget_sign_in
+        else -> R.string.widget_signed_out
+    }
     Text(LocalContext.current.getString(text), style = style(R.color.muted, 13))
+}
+
+/** The status in one or two cells: a color, a number and a word. */
+@Composable
+private fun StatusTile(snapshot: Snapshot) {
+    val context = LocalContext.current
+    val number = snapshot.figure.toString()
+    val word = context.getString(
+        when (snapshot.level) {
+            Snapshot.Level.DOWN -> R.string.widget_word_down
+            Snapshot.Level.DEGRADED -> R.string.widget_word_degraded
+            Snapshot.Level.UP -> R.string.widget_word_up
+            Snapshot.Level.EMPTY -> R.string.widget_word_checks
+        },
+    )
+    val status = headline(context, snapshot)
+    val description = GlanceModifier.semantics { contentDescription = status }
+    if (LocalSize.current.height < TILE_MIN_HEIGHT) {
+        Row(modifier = description, verticalAlignment = Alignment.CenterVertically) {
+            Dot(snapshot.level.color)
+            Spacer(GlanceModifier.width(6.dp))
+            Text(number, style = style(R.color.on_surface, 18, FontWeight.Bold), maxLines = 1)
+        }
+        return
+    }
+    // On a narrow cell "degraded" would be cut: the color says it, and the description for TalkBack.
+    val narrow = LocalSize.current.width < WORD_MIN_WIDTH
+    Column(modifier = description, horizontalAlignment = Alignment.CenterHorizontally) {
+        Dot(snapshot.level.color)
+        Text(number, style = style(R.color.on_surface, if (narrow) 20 else 26, FontWeight.Bold), maxLines = 1)
+        if (!narrow) Text(word, style = style(R.color.muted, 12), maxLines = 1)
+    }
 }
 
 @Composable

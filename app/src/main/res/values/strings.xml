@@ -65,6 +65,11 @@
     <string name="widget_incidents">SolidPing incidents</string>
     <string name="widget_incidents_description">The incidents open right now.</string>
     <string name="widget_signed_out">Open SolidPing to sign in</string>
+    <string name="widget_sign_in">Sign in</string>
+    <string name="widget_word_up">up</string>
+    <string name="widget_word_down">down</string>
+    <string name="widget_word_degraded">degraded</string>
+    <string name="widget_word_checks">checks</string>
     <string name="widget_loading">Loading…</string>
     <string name="widget_all_up">All up</string>
     <string name="widget_down">%1$d down</string>

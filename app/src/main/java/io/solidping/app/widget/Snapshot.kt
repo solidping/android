@@ -30,6 +30,14 @@ data class Snapshot(
             else -> Level.UP
         }
 
+    /** The one number to show when there is room for a single one: how many checks are at [level]. */
+    val figure: Int
+        get() = when (level) {
+            Level.DOWN -> down
+            Level.DEGRADED -> degraded
+            Level.UP, Level.EMPTY -> up
+        }
+
     fun toJson(): String = JSONObject()
         .put("org", org).put("enabled", enabled).put("up", up).put("down", down).put("degraded", degraded)
         .put("fetchedAt", fetchedAt)
