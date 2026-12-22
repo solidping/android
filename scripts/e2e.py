@@ -87,6 +87,15 @@ def tap(pattern, seconds=60, **kwargs):
     press(wait(pattern, seconds, **kwargs))
 
 
+def scroll_to(pattern, seconds=60):
+    """Scrolls down until the element shows: a busy emulator can drop a swipe."""
+    end = time.time() + seconds
+    while find(pattern) is None and time.time() < end:
+        dismiss_other_crash()
+        sh("input swipe 500 1600 500 500 300")
+        time.sleep(1)
+
+
 def press(node):
     left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
     sh(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
@@ -144,6 +153,11 @@ def notification(channel):
     """The posted notification of the app on this channel, as Android describes it."""
     records = sh("dumpsys notification --noredact", check=False).split("NotificationRecord(")
     return next((r for r in records if f"pkg={PACKAGE} " in r and re.search(rf"channel={channel}\b", r)), None)
+
+
+def posted():
+    """Whether the app has a notification on the phone."""
+    return f"pkg={PACKAGE}" in sh("dumpsys notification --noredact | grep NotificationRecord", check=False)
 
 
 def critical_alert(token, user):
@@ -250,12 +264,17 @@ def main(apk):
         raise SystemExit(f"FAIL: expected one webpush contact, got {routes}")
 
     log("receive a real push")
-    tap("Send a test alert")
-    end = time.time() + 90
-    while time.time() < end and f"pkg={PACKAGE}" not in sh("dumpsys notification --noredact | grep NotificationRecord", check=False):
-        time.sleep(2)
-    record = sh("dumpsys notification --noredact", check=False)
-    if f"pkg={PACKAGE}" not in record:
+    # Google's push service can lose or delay a message to an emulator that has just registered: send a second one.
+    for attempt in range(2):
+        if attempt:
+            log("no push after 60 s: sending another test alert")
+        tap("Send a test alert")
+        end = time.time() + 60
+        while not (arrived := posted()) and time.time() < end:
+            time.sleep(2)
+        if arrived:
+            break
+    else:
         screenshot("failure")
         raise SystemExit("FAIL: the test push did not arrive")
     sh("cmd statusbar expand-notifications")
@@ -273,8 +292,7 @@ def main(apk):
 
     log("widgets")
     for button, name in (("Add the status widget", "status"), ("Add the incidents widget", "incidents")):
-        if find(button) is None:
-            sh("input swipe 500 1600 500 500 300")
+        scroll_to(button)
         tap(button)
         tap("^(Add automatically|Add to home screen)$")
         time.sleep(3)
