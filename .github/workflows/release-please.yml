@@ -1,0 +1,62 @@
+# release-please keeps a `chore(release): vX.Y.Z` pull request up to date with the changelog of
+# what was merged since the last release, and bumps `appVersion` in gradle.properties (the app's
+# versionName and versionCode). Merging that PR tags vX.Y.Z and creates the GitHub release; the
+# tag then starts release.yml, which builds the signed bundle, attaches the APK to that release and,
+# once Google Play is set up, uploads the bundle there.
+#
+# Secrets:
+#   CI_PAT   token release-please acts with. Required: a tag pushed with GITHUB_TOKEN does not
+#            start release.yml, and the release PR would get no CI run.
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pre-create the labels release-please uses to track its own PRs: if the Labels API hiccups
+      # mid-run, the action loses its PR. `--force` makes this idempotent.
+      - name: Ensure release-please labels exist
+        env:
+          GH_TOKEN: ${{ secrets.CI_PAT }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "::error::secret CI_PAT is not set: release-please needs it so that its tags start release.yml"; exit 1; }
+          gh label create "autorelease: pending" --color ededed --force --repo ${{ github.repository }}
+          gh label create "autorelease: tagged"  --color ededed --force --repo ${{ github.repository }}
+
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.CI_PAT }}
+
+      # Drift detector: HEAD is a merged `chore(release): vX.Y.Z` commit but no such release
+      # exists means release-please lost track of its PR. Fail loudly rather than ship nothing.
+      - name: Detect release drift
+        if: ${{ always() && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.CI_PAT }}
+        run: |
+          set -euo pipefail
+          msg=$(git log -1 --pretty=%s)
+          if [[ "$msg" =~ ^chore\(release\):\ v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+            want="v${BASH_REMATCH[1]}"
+            if ! gh api "repos/${{ github.repository }}/releases/tags/$want" >/dev/null 2>&1; then
+              echo "::error::HEAD is '$msg' but release $want was not created by release-please." \
+                   "Create it by hand (gh release create $want --target <merge-sha>)."
+              exit 1
+            fi
+            echo "Release drift check: $want tagged and released"
+          fi
