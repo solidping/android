@@ -30,6 +30,12 @@ class SignInTest {
     }
 
     @Test
+    fun `provider sign-in needs a server that returns to the app`() {
+        listOf("0.73.0", "v0.73.9", "0.9.0").forEach { assertFalse(it, SignIn.isSupportedBy(it)) }
+        listOf("0.74.0", "v0.74.0", "0.100.0", "1.0.0", "dev").forEach { assertTrue(it, SignIn.isSupportedBy(it)) }
+    }
+
+    @Test
     fun `the browser login returns to the app`() {
         val redirect = "redirect_uri=%2Fd%2Fauth%2Fapp%3Fclient%3Dandroid%26challenge%3Dabc"
         assertEquals(
@@ -52,7 +58,8 @@ class SignInTest {
         )
         assertEquals(SignIn.Result.Failed("access_denied"), SignIn.parseReturn("${SignIn.RETURN_URL}?error=access_denied"))
         assertNull(SignIn.parseReturn(SignIn.RETURN_URL))
-        assertNull(SignIn.parseReturn("https://acme.com/d/auth/app?code=c"))
+        assertNull(SignIn.parseReturn("https://solidping.io/d/auth/app?code=c"))
+        assertNull(SignIn.parseReturn("io.solidping.app://other?code=c"))
     }
 
     @Test

@@ -29,6 +29,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.solidping.app.databinding.ActivityMainBinding
 import io.solidping.app.push.RegistrationWorker
 import io.solidping.app.widget.RefreshWorker
@@ -121,6 +122,34 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    /** Opens a provider's login in the browser, unless this server would leave the user signed in there. */
+    private fun signIn(server: String, url: String) {
+        ui.progress.isVisible = true
+        App.background.execute {
+            val version = Api.version(server)
+            runOnUiThread {
+                ui.progress.isVisible = false
+                when {
+                    isFinishing || isDestroyed -> Unit
+                    version != null && !SignIn.isSupportedBy(version) -> explainOldServer(version)
+                    else -> {
+                        val verifier = Pkce.newVerifier()
+                        store.pendingVerifier = verifier
+                        openInBrowser(SignIn.browserUrl(url, Pkce.challenge(verifier)))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun explainOldServer(version: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.sign_in_old_server_title)
+            .setMessage(getString(R.string.sign_in_old_server, version, SignIn.MIN_SERVER))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun finishSignIn(server: String, address: String): Boolean {
         val result = SignIn.parseReturn(address) ?: return false
         // Without a sign-in of ours under way, the link comes from someone else.
@@ -202,7 +231,7 @@ class MainActivity : AppCompatActivity() {
         ui.serverField.error = null
         ui.connect.isEnabled = false
         App.background.execute {
-            val found = Api.isSolidPing(server)
+            val found = Api.version(server) != null
             runOnUiThread {
                 ui.connect.isEnabled = true
                 if (found) open(server) else ui.serverField.error = getString(R.string.server_unreachable, server)
@@ -267,11 +296,7 @@ class MainActivity : AppCompatActivity() {
             val url = request.url.toString()
             if (server == null || !request.isForMainFrame) return false
             when {
-                SignIn.isProviderLogin(server, url) -> {
-                    val verifier = Pkce.newVerifier()
-                    store.pendingVerifier = verifier
-                    openInBrowser(SignIn.browserUrl(url, Pkce.challenge(verifier)))
-                }
+                SignIn.isProviderLogin(server, url) -> signIn(server, url)
                 ServerUrl.isSameOrigin(server, url) -> return false
                 request.url.scheme == "https" || request.url.scheme == "http" -> openInBrowser(url)
                 request.url.scheme == "mailto" || request.url.scheme == "tel" -> openExternal(request.url)

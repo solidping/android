@@ -75,11 +75,11 @@ class Api(private val store: Store) {
         private const val TIMEOUT_MS = 15_000
         private val LOCK = Any()
 
-        /** True when a SolidPing server answers at [server]. */
-        fun isSolidPing(server: String): Boolean = try {
-            request(server, "GET", "/api/mgmt/version", null, null).has("version")
+        /** The version of the SolidPing server at [server], or null when none answers. */
+        fun version(server: String): String? = try {
+            request(server, "GET", "/api/mgmt/version", null, null).optString("version").ifEmpty { null }
         } catch (_: IOException) {
-            false
+            null
         }
 
         private fun encode(segment: String) = URLEncoder.encode(segment, "UTF-8").replace("+", "%20")
