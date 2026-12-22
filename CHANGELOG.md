@@ -5,7 +5,7 @@
 
 ### Bug Fixes
 
-* **widget:** a layout of its own for the status widget in one or two cells ([#7](https://github.com/solidping/android/issues/7)) ([d6390ca](https://github.com/solidping/android/commit/d6390caf06987dc2cbbd49ca01a801a20a355951))
+* **widget:** the status widget no longer cuts its text in one or two cells: it shows a color, the number of checks at the worst status and, where it fits, a word. It can now be resized down to a single cell. ([#7](https://github.com/solidping/android/issues/7)) ([d6390ca](https://github.com/solidping/android/commit/d6390caf06987dc2cbbd49ca01a801a20a355951))
 
 ## 0.1.0 (2026-12-22)
 
