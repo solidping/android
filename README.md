@@ -1,0 +1,36 @@
+# SolidPing for Android
+
+The [SolidPing](https://www.solidping.io) dashboard on your phone, with what a web page cannot do:
+
+- **Critical alerts.** An outage that pages you rings with the alarm sound, shows on the lock screen, and rings
+  through Do Not Disturb once you allow it. Degraded checks and updates stay quieter: each level is its own
+  Android notification channel. Acknowledge from the notification.
+- **Widgets.** Checks up and down at a glance, and the list of open incidents. One sign-in serves the app and the widgets.
+- **Any server.** solidping.io or your own.
+
+## How alerts work
+
+The app registers as a Web Push contact of your account, exactly like a browser does. The server encrypts each
+alert for your phone and sends it through Google's push service, signed with the server's own key: there is no
+relay of ours and nothing to configure on a self-hosted server. On a phone without Google Play services, the app
+uses the [UnifiedPush](https://unifiedpush.org) app you installed, such as ntfy.
+
+An alert reaches your phone when an escalation policy names you. A test button in the app's settings (long-press the
+app icon) checks the whole path.
+
+## Server version
+
+Alerts and widgets work with any recent SolidPing server. These need a server that has the app support of
+[solidping#1707](https://github.com/solidping/solidping/pull/1707):
+
+- signing in with Google, GitHub or an SSO provider (email and password work everywhere);
+- the critical level and the Acknowledge button.
+
+## Known limits
+
+- Passkeys are not available in the app: sign in with another method.
+- Android refreshes widgets every 15 minutes at most; they also refresh on each alert and when you leave the app.
+
+## Build
+
+JDK 21 or later and the Android SDK, then `./gradlew assembleDebug`. See [AGENTS.md](AGENTS.md) for the rest.
