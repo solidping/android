@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A self-hosted server on a home network is often plain http. The app only uses http when the user
+     typed an http:// address (ServerUrl.normalize defaults to https). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <!-- A self-hosted server may use a private CA installed on the phone. -->
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

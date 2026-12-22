@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#2563EB</color>
+    <color name="up">#16A34A</color>
+    <color name="degraded">#D97706</color>
+    <color name="down">#DC2626</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#0F172A</color>
+    <color name="muted">#64748B</color>
+</resources>

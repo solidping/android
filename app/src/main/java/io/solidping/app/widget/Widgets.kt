@@ -1,0 +1,241 @@
+package io.solidping.app.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.text.format.DateFormat
+import android.text.format.DateUtils
+import androidx.annotation.ColorRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.appWidgetBackground
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import io.solidping.app.MainActivity
+import io.solidping.app.R
+import io.solidping.app.Store
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.util.Date
+
+/** What the widgets draw. A flow, because Glance recomposes a live widget rather than reload it. */
+object WidgetState {
+    data class State(val signedIn: Boolean, val snapshot: Snapshot?)
+
+    val flow = MutableStateFlow(State(signedIn = false, snapshot = null))
+
+    fun load(context: Context) {
+        val store = Store(context)
+        val session = store.session
+        flow.value = State(
+            signedIn = session != null,
+            snapshot = Snapshot.fromJson(store.snapshot)?.takeIf { it.org == session?.org },
+        )
+    }
+}
+
+/** Up or down, at a glance. */
+class StatusWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        WidgetState.load(context)
+        provideContent {
+            val state by WidgetState.flow.collectAsState()
+            Frame(page = "/d/") {
+                val snapshot = state.snapshot
+                if (snapshot == null) Placeholder(state.signedIn) else StatusRow(snapshot)
+            }
+        }
+    }
+}
+
+/** The open incidents, each opening its page. */
+class IncidentsWidget : GlanceAppWidget() {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        WidgetState.load(context)
+        provideContent {
+            val state by WidgetState.flow.collectAsState()
+            Frame(page = state.snapshot?.let { "/d/orgs/${it.org}/incidents" } ?: "/d/") {
+                val snapshot = state.snapshot
+                if (snapshot == null) {
+                    Placeholder(state.signedIn)
+                } else {
+                    Column(GlanceModifier.fillMaxSize()) {
+                        StatusRow(snapshot)
+                        IncidentList(snapshot)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Frame(page: String, content: @Composable () -> Unit) {
+    Box(
+        GlanceModifier.fillMaxSize().appWidgetBackground().background(color(R.color.surface)).cornerRadius(20.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .clickable(actionStartActivity(MainActivity.open(LocalContext.current, page))),
+        contentAlignment = Alignment.CenterStart,
+    ) { content() }
+}
+
+@Composable
+private fun Placeholder(signedIn: Boolean) {
+    val text = if (signedIn) R.string.widget_loading else R.string.widget_signed_out
+    Text(LocalContext.current.getString(text), style = style(R.color.muted, 13))
+}
+
+@Composable
+private fun StatusRow(snapshot: Snapshot) {
+    val context = LocalContext.current
+    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Dot(snapshot.level.color)
+        Spacer(GlanceModifier.width(10.dp))
+        Column(GlanceModifier.defaultWeight()) {
+            Text(headline(context, snapshot), style = style(R.color.on_surface, 15, FontWeight.Bold), maxLines = 1)
+            Text(
+                context.getString(R.string.widget_counts, snapshot.up, snapshot.enabled) + " · " +
+                    DateFormat.getTimeFormat(context).format(Date(snapshot.fetchedAt)),
+                style = style(R.color.muted, 12),
+                maxLines = 1,
+            )
+        }
+        Image(
+            ImageProvider(R.drawable.ic_refresh),
+            contentDescription = context.getString(R.string.refresh),
+            modifier = GlanceModifier.size(36.dp).padding(8.dp).clickable(actionRunCallback<RefreshAction>()),
+            colorFilter = ColorFilter.tint(color(R.color.muted)),
+        )
+    }
+}
+
+@Composable
+private fun IncidentList(snapshot: Snapshot) {
+    val context = LocalContext.current
+    if (snapshot.incidents.isEmpty()) {
+        Text(
+            context.getString(R.string.widget_no_incidents),
+            style = style(R.color.muted, 13),
+            modifier = GlanceModifier.padding(top = 10.dp),
+        )
+        return
+    }
+    LazyColumn(GlanceModifier.fillMaxSize().padding(top = 6.dp)) {
+        items(snapshot.incidents, itemId = { it.uid.hashCode().toLong() }) { incident ->
+            val page = "/d/orgs/${snapshot.org}/incidents/${incident.uid}"
+            Row(
+                GlanceModifier.fillMaxWidth().padding(vertical = 7.dp)
+                    .clickable(actionStartActivity(MainActivity.open(context, page))),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Grey once someone is on it: the red ones are those that wait.
+                Dot(if (incident.acknowledged) R.color.muted else R.color.down)
+                Spacer(GlanceModifier.width(10.dp))
+                Text(
+                    incident.title,
+                    style = style(R.color.on_surface, 14),
+                    maxLines = 1,
+                    modifier = GlanceModifier.defaultWeight(),
+                )
+                Spacer(GlanceModifier.width(8.dp))
+                Text(age(incident.startedAt, snapshot.fetchedAt), style = style(R.color.muted, 12), maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Dot(@ColorRes id: Int) {
+    Image(
+        ImageProvider(R.drawable.dot),
+        contentDescription = null,
+        modifier = GlanceModifier.size(12.dp),
+        colorFilter = ColorFilter.tint(color(id)),
+    )
+}
+
+private val Snapshot.Level.color: Int
+    get() = when (this) {
+        Snapshot.Level.UP -> R.color.up
+        Snapshot.Level.DEGRADED -> R.color.degraded
+        Snapshot.Level.DOWN -> R.color.down
+        Snapshot.Level.EMPTY -> R.color.muted
+    }
+
+private fun headline(context: Context, snapshot: Snapshot): String = when (snapshot.level) {
+    Snapshot.Level.DOWN -> context.resources.getQuantityString(R.plurals.widget_down, snapshot.down, snapshot.down)
+    Snapshot.Level.DEGRADED ->
+        context.resources.getQuantityString(R.plurals.widget_degraded, snapshot.degraded, snapshot.degraded)
+    Snapshot.Level.EMPTY -> context.getString(R.string.widget_no_checks)
+    Snapshot.Level.UP -> context.getString(R.string.widget_all_up)
+}
+
+private fun age(startedAt: Long, now: Long): String =
+    DateUtils.getRelativeTimeSpanString(startedAt, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
+
+private fun color(@ColorRes id: Int) = ColorProvider(id)
+
+private fun style(@ColorRes id: Int, size: Int, weight: FontWeight = FontWeight.Normal) =
+    TextStyle(color = color(id), fontSize = size.sp, fontWeight = weight)
+
+class RefreshAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
+        RefreshWorker.now(context)
+}
+
+/** Keeps the periodic refresh running only while a widget exists. */
+abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        RefreshWorker.schedule(context)
+        RefreshWorker.now(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        val manager = AppWidgetManager.getInstance(context)
+        val left = listOf(StatusWidgetReceiver::class.java, IncidentsWidgetReceiver::class.java)
+            .any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
+        if (!left) RefreshWorker.cancel(context)
+    }
+}
+
+class StatusWidgetReceiver : WidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = StatusWidget()
+}
+
+class IncidentsWidgetReceiver : WidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = IncidentsWidget()
+}
