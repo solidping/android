@@ -59,12 +59,24 @@ def find(pattern, attrs=("text", "content-desc", "resource-id")):
     return next((n for n in nodes() if any(regex.search(n.get(a, "")) for a in attrs)), None)
 
 
+def dismiss_other_crash():
+    """Closes the crash dialog of another app of the emulator image. Ours fails in check_no_crash."""
+    seen = nodes()
+    crash = next((n for n in seen if re.search(r" (has stopped|keeps stopping|isn't responding)$", n.get("text", ""))), None)
+    close = next((n for n in seen if n.get("text") == "Close app"), None)
+    if crash is None or close is None or crash.get("text").startswith("SolidPing"):
+        return
+    log(f"closing a dialog of the emulator: {crash.get('text')}")
+    press(close)
+
+
 def wait(pattern, seconds=60, **kwargs):
     end = time.time() + seconds
     while time.time() < end:
         node = find(pattern, **kwargs)
         if node is not None:
             return node
+        dismiss_other_crash()
         time.sleep(1)
     screenshot("failure")
     seen = sorted({n.get("text") or n.get("content-desc") for n in nodes()} - {"", None})
@@ -72,7 +84,10 @@ def wait(pattern, seconds=60, **kwargs):
 
 
 def tap(pattern, seconds=60, **kwargs):
-    node = wait(pattern, seconds, **kwargs)
+    press(wait(pattern, seconds, **kwargs))
+
+
+def press(node):
     left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
     sh(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
 
@@ -165,7 +180,9 @@ def critical_alert(token, user):
     sh("cmd notification set_dnd off")
 
 
-def provider_sign_in():
+def provider_sign_in(token):
+    # The sign-in page of the dashboard's root is that of the organization "default".
+    api("POST", "/api/v1/orgs", {"name": "Default", "slug": "default"}, token)
     # Chrome's welcome screens would stand between the app and the provider.
     sh("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
     sh("am set-debug-app --persistent com.android.chrome")
@@ -270,7 +287,7 @@ def main(apk):
     critical_alert(token, login["user"]["uid"])
 
     log("sign in through a provider, in the browser")
-    provider_sign_in()
+    provider_sign_in(token)
 
     check_no_crash()
     log("all passed")
