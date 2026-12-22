@@ -21,15 +21,18 @@ data class Session(
                 "refreshToken:localStorage.getItem('solidping_refresh_token')," +
                 "org:localStorage.getItem('solidping_org')}}catch(e){return null}})()"
 
-        /** What [READ_SCRIPT] returned, or [Read.Unknown] when the page has no usable answer. */
-        fun parse(result: String?): Read {
+        /**
+         * What [READ_SCRIPT] returned on [page], or [Read.Unknown] when the page has no usable answer.
+         * The login page already holds a session while it asks which organization to open: wait.
+         */
+        fun parse(result: String?, page: String): Read {
             val json = try {
                 JSONObject(result.orEmpty())
             } catch (_: JSONException) {
                 return Read.Unknown
             }
             val access = json.text("accessToken") ?: return Read.SignedOut
-            // Signed in, but no organization picked yet.
+            if (page.substringBefore("#").substringBefore("?").endsWith("/login")) return Read.Unknown
             val org = json.text("org") ?: return Read.Unknown
             return Read.SignedIn(Session(access, json.text("refreshToken"), org))
         }

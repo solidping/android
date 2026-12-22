@@ -138,9 +138,11 @@ def main(apk):
     type_into("^password$", "test")
     sh("input keyevent KEYCODE_ENTER")
 
+    tap("Test Organization", 120)
+
     log("the native side follows: it offers the alerts")
     wait("Set up alerts", 120)
-    time.sleep(5)
+    time.sleep(8)
     screenshot("3-dashboard")
 
     log("turn the alerts on")
@@ -184,7 +186,7 @@ def main(apk):
         tap("^(Add automatically|Add to home screen)$")
         time.sleep(3)
     sh("input keyevent KEYCODE_HOME")
-    wait(r"^\d+ up of \d+", 90, attrs=("text",))
+    wait(r"^\d+ up · ", 90, attrs=("text",))
     time.sleep(3)
     screenshot("7-widgets")
 

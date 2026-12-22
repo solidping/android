@@ -129,8 +129,11 @@ private fun StatusRow(snapshot: Snapshot) {
         Column(GlanceModifier.defaultWeight()) {
             Text(headline(context, snapshot), style = style(R.color.on_surface, 15, FontWeight.Bold), maxLines = 1)
             Text(
-                context.getString(R.string.widget_counts, snapshot.up, snapshot.enabled) + " · " +
+                context.getString(
+                    R.string.widget_counts,
+                    snapshot.up,
                     DateFormat.getTimeFormat(context).format(Date(snapshot.fetchedAt)),
+                ),
                 style = style(R.color.muted, 12),
                 maxLines = 1,
             )
@@ -198,9 +201,8 @@ private val Snapshot.Level.color: Int
     }
 
 private fun headline(context: Context, snapshot: Snapshot): String = when (snapshot.level) {
-    Snapshot.Level.DOWN -> context.resources.getQuantityString(R.plurals.widget_down, snapshot.down, snapshot.down)
-    Snapshot.Level.DEGRADED ->
-        context.resources.getQuantityString(R.plurals.widget_degraded, snapshot.degraded, snapshot.degraded)
+    Snapshot.Level.DOWN -> context.getString(R.string.widget_down, snapshot.down)
+    Snapshot.Level.DEGRADED -> context.getString(R.string.widget_degraded, snapshot.degraded)
     Snapshot.Level.EMPTY -> context.getString(R.string.widget_no_checks)
     Snapshot.Level.UP -> context.getString(R.string.widget_all_up)
 }

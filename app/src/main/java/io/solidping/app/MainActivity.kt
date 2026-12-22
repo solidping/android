@@ -225,10 +225,11 @@ class MainActivity : AppCompatActivity() {
     /** Follows the sign-ins, sign-outs and organization switches made in the page. */
     private fun readSession() {
         val server = store.server ?: return
-        if (!ServerUrl.isSameOrigin(server, ui.web.url.orEmpty()) || failed) return
+        val page = ui.web.url.orEmpty()
+        if (!ServerUrl.isSameOrigin(server, page) || failed) return
         ui.web.evaluateJavascript(Session.READ_SCRIPT) { answer ->
             // The server may have been changed while the page answered.
-            if (store.server == server) onSession(Session.parse(answer))
+            if (store.server == server) onSession(Session.parse(answer, page))
         }
     }
 
