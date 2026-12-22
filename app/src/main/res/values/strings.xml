@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SolidPing</string>
+    <string name="settings">Settings</string>
+    <string name="settings_long">Alerts and server</string>
+
+    <string name="setup_title">Connect to SolidPing</string>
+    <string name="setup_hint">Keep solidping.io, or enter the address of your own server.</string>
+    <string name="server_url">Server address</string>
+    <string name="server_invalid">Enter an address such as https://status.acme.com</string>
+    <string name="server_unreachable">No SolidPing server answers at %1$s</string>
+    <string name="connect">Connect</string>
+
+    <string name="offline_title">Cannot load SolidPing</string>
+    <string name="retry">Retry</string>
+    <string name="change_server">Change server</string>
+
+    <string name="outdated_title">Update the web view of this phone</string>
+    <string name="outdated_detail">SolidPing needs a more recent Android System WebView than version %1$s. The update is free on Google Play.</string>
+    <string name="outdated_update">Update</string>
+
+    <string name="alerts_title">Alerts on this phone</string>
+    <string name="alerts_prompt">Get a notification when an on-call escalation reaches you.</string>
+    <string name="alerts_enable">Turn on alerts</string>
+    <string name="alerts_disable">Turn off alerts</string>
+    <string name="alerts_set_up">Set up alerts</string>
+    <string name="alerts_later">Not now</string>
+    <string name="alerts_sign_in">Sign in first: open SolidPing, then come back here.</string>
+    <string name="alerts_off">Alerts are off.</string>
+    <string name="alerts_registering">Turning alerts on…</string>
+    <string name="alerts_on">Alerts are on for %1$s. An escalation policy that names you notifies this phone.</string>
+    <string name="alerts_blocked">Android blocks the notifications of this app. Allow them to get alerts.</string>
+    <string name="alerts_failed">Alerts could not be turned on: %1$s</string>
+    <string name="alerts_no_service">this phone has neither Google Play services nor a UnifiedPush app (such as ntfy)</string>
+    <string name="alerts_allow">Allow notifications</string>
+    <string name="alerts_test">Send a test alert</string>
+    <string name="alerts_test_sent">Test alert sent</string>
+    <string name="critical_title">Critical alerts</string>
+    <string name="critical_hint">An outage rings with the alarm sound. Allow it to ring through Do Not Disturb as well.</string>
+    <string name="critical_on">Outages ring through Do Not Disturb.</string>
+    <string name="critical_allow">Allow in Do Not Disturb</string>
+    <string name="critical_sound">Sound and lock screen</string>
+    <string name="server_title">Server</string>
+    <string name="server_change_warning">Changing the server signs you out on this phone and turns its alerts off.</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="channel_critical">Critical alerts</string>
+    <string name="channel_critical_description">Outages that need you now. Can ring through Do Not Disturb.</string>
+    <string name="channel_incidents">Incidents</string>
+    <string name="channel_incidents_description">Degraded checks and reminders.</string>
+    <string name="channel_updates">Updates</string>
+    <string name="channel_updates_description">Recoveries, comments and acknowledgements.</string>
+    <string name="acknowledge">Acknowledge</string>
+    <string name="acknowledged">Acknowledged</string>
+    <string name="acknowledge_failed">Could not acknowledge. Open the incident to try again.</string>
+
+    <string name="widgets_title">Home screen widgets</string>
+    <string name="widget_add_status">Add the status widget</string>
+    <string name="widget_add_incidents">Add the incidents widget</string>
+    <string name="widget_status">SolidPing status</string>
+    <string name="widget_status_description">Up and down checks at a glance.</string>
+    <string name="widget_incidents">SolidPing incidents</string>
+    <string name="widget_incidents_description">The incidents open right now.</string>
+    <string name="widget_signed_out">Open SolidPing to sign in</string>
+    <string name="widget_loading">Loading…</string>
+    <string name="widget_all_up">All up</string>
+    <string name="widget_down">%1$d down</string>
+    <string name="widget_degraded">%1$d degraded</string>
+    <string name="widget_no_checks">No checks yet</string>
+    <string name="widget_no_incidents">No open incident</string>
+    <string name="widget_counts">%1$d up · %2$s</string>
+    <string name="refresh">Refresh</string>
+</resources>
