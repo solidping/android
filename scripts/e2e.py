@@ -127,6 +127,20 @@ def check_no_crash():
         raise SystemExit(f"FAIL: the app crashed\n{crash}")
 
 
+def shrink_status_widget():
+    """Resizes the status widget to its smallest width with the handles of the launcher."""
+    widget = wait("^SolidPing status$", attrs=("content-desc",))
+    left, top, right, bottom = map(int, re.findall(r"\d+", widget.get("bounds")))
+    x, y = (left + right) // 2, (top + bottom) // 2
+    sh(f"input swipe {x} {y} {x} {y} 1500")
+    time.sleep(2)
+    sh(f"input swipe {right} {y} {left + (right - left) // 4} {y} 1000")
+    time.sleep(2)
+    sh("input keyevent KEYCODE_HOME")
+    wait("^(up|down|degraded)$", 30, attrs=("text",))
+    screenshot("7-widgets-one-cell")
+
+
 def connect():
     """The first run: chooses the server."""
     sh(f"am start -W -n {PACKAGE}/.MainActivity")
@@ -300,6 +314,9 @@ def main(apk):
     wait(r"^\d+ up · ", 90, attrs=("text",))
     time.sleep(3)
     screenshot("7-widgets")
+
+    log("the status widget in one cell")
+    shrink_status_widget()
 
     log("an outage rings through Do Not Disturb, and is acknowledged from the notification")
     critical_alert(token, login["user"]["uid"])
