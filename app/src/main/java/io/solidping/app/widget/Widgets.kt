@@ -45,6 +45,8 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.semantics.contentDescription
+import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -73,6 +75,9 @@ object WidgetState {
 
 /** Below it, [StatusRow] would cut its texts. */
 private val ROW_MIN_WIDTH = 170.dp
+
+/** Below it, [StatusTile] has no room for its word. */
+private val WORD_MIN_WIDTH = 72.dp
 
 /** Below it, [StatusTile] has no room for three lines. */
 private val TILE_MIN_HEIGHT = 72.dp
@@ -153,18 +158,22 @@ private fun StatusTile(snapshot: Snapshot) {
             Snapshot.Level.EMPTY -> R.string.widget_word_checks
         },
     )
+    val status = headline(context, snapshot)
+    val description = GlanceModifier.semantics { contentDescription = status }
     if (LocalSize.current.height < TILE_MIN_HEIGHT) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = description, verticalAlignment = Alignment.CenterVertically) {
             Dot(snapshot.level.color)
             Spacer(GlanceModifier.width(6.dp))
             Text(number, style = style(R.color.on_surface, 18, FontWeight.Bold), maxLines = 1)
         }
         return
     }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // On a narrow cell "degraded" would be cut: the color says it, and the description for TalkBack.
+    val narrow = LocalSize.current.width < WORD_MIN_WIDTH
+    Column(modifier = description, horizontalAlignment = Alignment.CenterHorizontally) {
         Dot(snapshot.level.color)
-        Text(number, style = style(R.color.on_surface, 26, FontWeight.Bold), maxLines = 1)
-        Text(word, style = style(R.color.muted, 12), maxLines = 1)
+        Text(number, style = style(R.color.on_surface, if (narrow) 20 else 26, FontWeight.Bold), maxLines = 1)
+        if (!narrow) Text(word, style = style(R.color.muted, 12), maxLines = 1)
     }
 }
 

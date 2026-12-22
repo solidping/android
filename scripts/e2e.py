@@ -137,7 +137,8 @@ def shrink_status_widget():
     sh(f"input swipe {right} {y} {left + (right - left) // 4} {y} 1000")
     time.sleep(2)
     sh("input keyevent KEYCODE_HOME")
-    wait("^(up|down|degraded)$", 30, attrs=("text",))
+    # Only the small layout describes itself this way: the row has the same words as texts.
+    wait("^(All up|\\d+ down|\\d+ degraded)$", 30, attrs=("content-desc",))
     screenshot("7-widgets-one-cell")
 
 
