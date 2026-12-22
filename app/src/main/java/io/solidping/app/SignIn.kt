@@ -11,9 +11,14 @@ import java.net.URLEncoder
  * handlers/auth/app_sign_in.go in solidping.
  */
 object SignIn {
-    const val RETURN_URL = "https://solidping.io/d/auth/app"
+    const val RETURN_URL = "io.solidping.app://auth"
+
+    /** The first server that sends a provider sign-in back to the app. */
+    const val MIN_SERVER = "0.74.0"
 
     private val PROVIDER_LOGIN = Regex("^/api/v1/auth/[^/]+/login$")
+
+    private val VERSION = Regex("^v?(\\d{1,6})\\.(\\d{1,6})\\.(\\d{1,6})")
 
     /** The outcome carried by [RETURN_URL]. */
     sealed interface Result {
@@ -25,6 +30,16 @@ object SignIn {
     /** True for the dashboard's link to a provider's login. */
     fun isProviderLogin(server: String, url: String): Boolean =
         ServerUrl.isSameOrigin(server, url) && PROVIDER_LOGIN.matches(path(url).orEmpty())
+
+    /**
+     * True when a server of that [version] can finish the sign-in in the app. An unreadable version is a
+     * development build, which gets the benefit of the doubt.
+     */
+    fun isSupportedBy(version: String): Boolean {
+        val found = VERSION.find(version)?.destructured?.toList()?.map { it.toInt() } ?: return true
+        val needed = MIN_SERVER.split(".").map { it.toInt() }
+        return found.zip(needed).firstOrNull { (a, b) -> a != b }?.let { (a, b) -> a > b } ?: true
+    }
 
     /** The same login, returning to the app with a code that only [challenge]'s verifier can use. */
     fun browserUrl(url: String, challenge: String): String {

@@ -31,5 +31,7 @@ web page cannot do on a phone: critical alerts and home screen widgets. Not to b
 - `scripts/e2e.py app/build/outputs/apk/debug/app-debug.apk`: on a booted emulator, against a SolidPing server in
   test mode on `localhost:4000` (see the script's header). Screenshots go to `screenshots/`.
 - Install and watch: `adb install -r app/build/outputs/apk/debug/app-debug.apk`, `adb logcat -s SolidPing`.
-- The version is `appVersion` in `gradle.properties`: own semver, not the SolidPing version. Releases are not automated
-  yet: `../solidping-android-agent` has the release-please and Google Play workflows to copy.
+- Releasing: merge the `chore(release): vX.Y.Z` PR of release-please (`release-please.yml`, with `CI_PAT`). It bumps
+  `appVersion` in `gradle.properties` and tags `vX.Y.Z`; the tag starts `release.yml`, which attaches the signed APK to
+  the release and uploads the bundle to the Google Play tracks of the repository variable `PLAY_TRACKS` (unset: no
+  upload). Own semver, not the SolidPing version: never set it by hand.

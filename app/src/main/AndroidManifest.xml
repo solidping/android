@@ -34,11 +34,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- End of a Google or SSO sign-in (solidping: handlers/auth/app_sign_in.go). -->
-            <intent-filter android:autoVerify="true">
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="solidping.io" android:path="/d/auth/app" />
+                <data android:scheme="io.solidping.app" android:host="auth" />
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"

@@ -20,10 +20,10 @@ app icon) checks the whole path.
 
 ## Server version
 
-Alerts and widgets work with any recent SolidPing server. These need a server that has the app support of
-[solidping#1707](https://github.com/solidping/solidping/pull/1707):
+Alerts and widgets work with any recent SolidPing server. These need version 0.74.0, the first with the app
+support of [solidping#1707](https://github.com/solidping/solidping/pull/1707):
 
-- signing in with Google, GitHub or an SSO provider (email and password work everywhere);
+- signing in with Google, GitHub or an SSO provider (email and password work everywhere; the app says so on an older server);
 - the critical level and the Acknowledge button.
 
 ## Known limits

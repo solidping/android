@@ -1,0 +1,119 @@
+name: Release
+
+# A tag vX.Y.Z builds the signed bundle and APK, attaches the APK to the GitHub release, and uploads
+# the bundle to Google Play. The tags come from release-please (release-please.yml), which pushes them
+# with CI_PAT: a tag pushed with GITHUB_TOKEN would not start this workflow. workflow_dispatch builds
+# the same files without publishing, for the first upload that Google Play requires by hand.
+#
+# Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD,
+#          PLAY_SERVICE_ACCOUNT_JSON.
+# Variable: PLAY_TRACKS, the Google Play tracks to release to (e.g. `internal`). Nothing goes to
+#           Google Play while it is unset.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version for the build (X.Y.Z)
+        required: true
+        default: 0.1.0
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAY_TRACKS: ${{ vars.PLAY_TRACKS }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: App version
+        id: version
+        env:
+          INPUT: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            v="${GITHUB_REF_NAME#v}"
+            want=$(sed -n 's/^appVersion=//p' gradle.properties)
+            [ "$v" = "$want" ] || { echo "::error::tag $GITHUB_REF_NAME does not match appVersion=$want in gradle.properties"; exit 1; }
+          else
+            v="$INPUT"
+          fi
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$v' is not X.Y.Z"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Upload key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::secret ANDROID_KEYSTORE_BASE64 is not set"; exit 1; }
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build the signed bundle and APK
+        run: ./gradlew bundleRelease assembleRelease -PappVersion="$VERSION"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Name the files and check the signature
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/bundle/release/app-release.aab "dist/solidping-$VERSION.aab"
+          cp app/build/outputs/apk/release/app-release.apk "dist/solidping-$VERSION.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "dist/solidping-$VERSION.apk"
+          ls -la dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: solidping-${{ steps.version.outputs.version }}
+          path: dist/*
+          retention-days: 30
+
+      - name: Release notes
+        if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p whatsnew
+          scripts/whatsnew.py "$VERSION" > whatsnew/whatsnew-en-US
+          cat whatsnew/whatsnew-en-US
+
+      # release-please has already created the release, with the changelog as its notes: attach the
+      # APK to it. A tag pushed by hand has no release yet, so create one.
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.apk --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+
+      - name: Upload to Google Play
+        if: github.ref_type == 'tag' && env.PLAY_TRACKS != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.solidping.app
+          releaseFiles: dist/solidping-${{ steps.version.outputs.version }}.aab
+          tracks: ${{ env.PLAY_TRACKS }}
+          status: completed
+          whatsNewDirectory: whatsnew

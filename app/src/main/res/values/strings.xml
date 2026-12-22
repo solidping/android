@@ -11,6 +11,9 @@
     <string name="server_unreachable">No SolidPing server answers at %1$s</string>
     <string name="connect">Connect</string>
 
+    <string name="sign_in_old_server_title">Use your email and password</string>
+    <string name="sign_in_old_server">This server runs SolidPing %1$s. Signing in to the app through a provider needs version %2$s. No password yet? “Forgot password?” sets one.</string>
+
     <string name="offline_title">Cannot load SolidPing</string>
     <string name="retry">Retry</string>
     <string name="change_server">Change server</string>
