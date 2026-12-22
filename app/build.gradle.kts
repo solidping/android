@@ -47,13 +47,9 @@ android {
                 signingConfig = signingConfigs.getByName("upload")
             }
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-    }
-
-    lint {
-        // Read from the CI log.
-        textReport = true
     }
 
     compileOptions {
@@ -78,5 +74,5 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // android.jar only has stubs of org.json on the JVM.
-    testImplementation("org.json:json:20251224")
+    testImplementation("org.json:json:20261213")
 }

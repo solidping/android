@@ -15,6 +15,10 @@
     <string name="retry">Retry</string>
     <string name="change_server">Change server</string>
 
+    <string name="outdated_title">Update the web view of this phone</string>
+    <string name="outdated_detail">SolidPing needs a more recent Android System WebView than version %1$s. The update is free on Google Play.</string>
+    <string name="outdated_update">Update</string>
+
     <string name="alerts_title">Alerts on this phone</string>
     <string name="alerts_prompt">Get a notification when an on-call escalation reaches you.</string>
     <string name="alerts_enable">Turn on alerts</string>

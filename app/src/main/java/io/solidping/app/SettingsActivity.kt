@@ -7,7 +7,6 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.SharedPreferences
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -16,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -153,7 +153,7 @@ class SettingsActivity : AppCompatActivity() {
         val manager = getSystemService(NotificationManager::class.java)
         // Access granted, yet no bypass: the user edited the channel, and only they can change it now.
         if (manager.isNotificationPolicyAccessGranted) return openChannelSettings()
-        val direct = Intent(ACTION_POLICY_ACCESS_DETAIL, Uri.parse("package:$packageName"))
+        val direct = Intent(ACTION_POLICY_ACCESS_DETAIL, "package:$packageName".toUri())
         try {
             startActivity(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) direct else POLICY_ACCESS_LIST)
         } catch (_: ActivityNotFoundException) {

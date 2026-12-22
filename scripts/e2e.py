@@ -6,6 +6,7 @@ push over Google's push service, and draws its widgets from the session of the w
 
 Needs a booted emulator on adb and a server on localhost:4000 (SP_RUNMODE=test).
 Usage: scripts/e2e.py app-debug.apk        Writes screenshots/ and screenshots/logcat.txt.
+OUTDATED_WEBVIEW=1 checks instead what the app says on a phone whose web view is too old.
 """
 import json
 import os
@@ -95,6 +96,12 @@ def api(method, path, body=None, token=None):
     return json.loads(text) if text else {}
 
 
+def check_no_crash():
+    crash = adb("logcat", "-d", "-b", "crash", check=False).decode(errors="replace")
+    if PACKAGE in crash:
+        raise SystemExit(f"FAIL: the app crashed\n{crash}")
+
+
 def main(apk):
     os.makedirs(OUT, exist_ok=True)
     token = api("POST", "/api/v1/auth/login", {"org": "test", "email": "test@test.com", "password": "test"})["accessToken"]
@@ -111,6 +118,12 @@ def main(apk):
 
     log("first run: choose the server")
     sh(f"am start -W -n {PACKAGE}/.MainActivity")
+    # The emulator images keep the web view of their time; phones update theirs from Google Play.
+    if os.environ.get("OUTDATED_WEBVIEW"):
+        wait("Update the web view of this phone")
+        screenshot("1-outdated-web-view")
+        check_no_crash()
+        return
     wait("Connect to SolidPing")
     screenshot("1-first-run")
     type_into(":id/server$", APP_SERVER)
@@ -120,8 +133,6 @@ def main(apk):
     log("sign in through the web page")
     wait("^(email|.*e-mail.*|.*email.*)$", 120)
     screenshot("2-sign-in")
-    fields = [n for n in nodes() if n.get("class") == "android.widget.EditText"]
-    print([(n.get("text"), n.get("hint"), n.get("resource-id")) for n in fields])
     type_into("^email$", "test@test.com")
     sh("input keyevent KEYCODE_BACK")
     type_into("^password$", "test")
@@ -177,9 +188,7 @@ def main(apk):
     time.sleep(3)
     screenshot("7-widgets")
 
-    crash = adb("logcat", "-d", "-b", "crash", check=False).decode(errors="replace")
-    if PACKAGE in crash:
-        raise SystemExit(f"FAIL: the app crashed\n{crash}")
+    check_no_crash()
     log("all passed")
 
 

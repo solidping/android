@@ -56,9 +56,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 26: minSdk. 35: current phones, where every app is drawn edge to edge.
         # Google APIs images: they have the Play services that carry the pushes.
-        api-level: [26, 35]
+        include:
+          # minSdk. The image's web view is too old for the dashboard: checks that the app says so.
+          - api-level: 26
+            outdated: "1"
+          # Current phones, where every app is drawn edge to edge.
+          - api-level: 35
     steps:
       - uses: actions/checkout@v7
 
@@ -94,6 +98,8 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: scripts/e2e.py apk/app-debug.apk
+        env:
+          OUTDATED_WEBVIEW: ${{ matrix.outdated }}
 
       - name: Server log
         if: always()

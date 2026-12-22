@@ -29,6 +29,7 @@ Alerts and widgets work with any recent SolidPing server. These need a server th
 ## Known limits
 
 - Passkeys are not available in the app: sign in with another method.
+- Android 8 or later, with a web view (Android System WebView) of 2023 or later: Google Play keeps it up to date.
 - Android refreshes widgets every 15 minutes at most; they also refresh on each alert and when you leave the app.
 
 ## Build

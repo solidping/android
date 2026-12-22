@@ -89,6 +89,7 @@ class MainActivity : AppCompatActivity() {
         // The settings screen may have changed the server.
         if (store.server == null && !ui.setup.isVisible) showSetup()
         updateOffer()
+        checkWebView()
     }
 
     override fun onPause() {
@@ -165,6 +166,24 @@ class MainActivity : AppCompatActivity() {
             store.alertsOffered = true
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+    }
+
+    /** Says how to update a web view too old for the dashboard, instead of a blank page. */
+    private fun checkWebView() {
+        val webView = WebView.getCurrentWebViewPackage()
+        val outdated = WebViewVersion.isOutdated(webView?.versionName)
+        ui.outdated.isVisible = outdated
+        if (webView == null || !outdated) return
+        ui.outdatedDetail.text = getString(R.string.outdated_detail, webView.versionName)
+        ui.outdatedUpdate.setOnClickListener {
+            openExternal("https://play.google.com/store/apps/details?id=${webView.packageName}".toUri())
+        }
+    }
+
+    private fun openExternal(address: Uri) = try {
+        startActivity(Intent(Intent.ACTION_VIEW, address))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, address.toString(), Toast.LENGTH_LONG).show()
     }
 
     private fun showSetup() {
@@ -254,11 +273,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 ServerUrl.isSameOrigin(server, url) -> return false
                 request.url.scheme == "https" || request.url.scheme == "http" -> openInBrowser(url)
-                request.url.scheme == "mailto" || request.url.scheme == "tel" -> try {
-                    startActivity(Intent(Intent.ACTION_VIEW, request.url))
-                } catch (_: ActivityNotFoundException) {
-                    Toast.makeText(this@MainActivity, url, Toast.LENGTH_LONG).show()
-                }
+                request.url.scheme == "mailto" || request.url.scheme == "tel" -> openExternal(request.url)
             }
             return true
         }

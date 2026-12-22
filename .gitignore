@@ -16,3 +16,4 @@ captures/
 
 # Written by scripts/e2e.py
 screenshots/
+__pycache__/
