@@ -1,0 +1,23 @@
+title: SolidPing
+short: Supervision : votre tableau de bord, des alertes critiques et des widgets.
+---
+SolidPing surveille vos sites web, vos serveurs et vos services. Cette application met le tableau de bord sur votre téléphone et vous réveille quand quelque chose tombe.
+
+ALERTES CRITIQUES
+Une panne dont vous êtes d'astreinte sonne comme une alarme et s'affiche sur l'écran verrouillé. Elle sonne aussi en mode Ne pas déranger, si vous l'autorisez. Vous pouvez l'acquitter depuis la notification. Les dégradations et les mises à jour restent plus discrètes.
+
+WIDGETS
+Le nombre de contrôles en service et en panne, et la liste des incidents ouverts, sur votre écran d'accueil.
+
+TABLEAU DE BORD
+Contrôles, incidents, temps de réponse et pages de statut : le même tableau de bord que sur le web.
+
+LE SERVEUR DE VOTRE CHOIX
+Utilisez solidping.io, qui propose une offre gratuite, ou votre propre serveur SolidPing.
+
+CONFIDENTIEL
+Les alertes sont chiffrées entre votre serveur et votre téléphone. Ni publicité ni mesure d'audience dans l'application.
+
+Les alertes demandent une politique d'escalade qui vous désigne. Le bouton d'acquittement et la connexion par Google, GitHub ou SSO demandent SolidPing 0.74 ou plus récent.
+
+Politique de confidentialité : https://www.solidping.io/legal/mobile-app

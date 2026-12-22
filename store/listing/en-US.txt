@@ -1,0 +1,23 @@
+title: SolidPing
+short: Uptime monitoring: your dashboard, critical alerts and home screen widgets.
+---
+SolidPing monitors your websites, servers and services. This app puts the dashboard on your phone and wakes you up when something goes down.
+
+CRITICAL ALERTS
+An outage that pages you rings with the alarm sound and shows on the lock screen. It also rings through Do Not Disturb, once you allow it. Acknowledge it from the notification. Degraded checks and updates stay quieter.
+
+WIDGETS
+See how many checks are up and down, and the list of open incidents, on your home screen.
+
+DASHBOARD
+Checks, incidents, response times and status pages: the same dashboard as on the web.
+
+ANY SERVER
+Use solidping.io, which has a free plan, or your own self-hosted SolidPing server.
+
+PRIVATE
+Alerts are encrypted between your server and your phone. No ads and no analytics in the app.
+
+Alerts need an escalation policy that names you. The Acknowledge button and sign-in with Google, GitHub or SSO need SolidPing 0.74 or later.
+
+Privacy policy: https://www.solidping.io/legal/mobile-app
