@@ -1,0 +1,48 @@
+12-22 02:22:29.845  1774  4095 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.solidping.app flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-22 02:22:29.846  1774  4136 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.solidping.app flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-22 02:22:29.890  2181  4119 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.solidping.app flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-22 02:22:29.890  2181  2869 I FontLog : Package io.solidping.app has no metadata [CONTEXT service_id=132 ]
+12-22 02:22:29.898  2181  4119 I ChromeSync: [Persistence,AffiliationManager] One of affiliation or grouping data for android://Ejb12bJ1WttF45Vsua00x0W-z07Hw701XiBtS8LouBCM3aw8sj38XnxmvDEkSAZ3PKrs-17ise6vZ_OiWRQ2fw==@io.solidping.app/ was not found. Marking affiliation data as stale...
+12-22 02:22:30.093  1774  1774 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=io.solidping.app]
+12-22 02:22:30.096  4274  4274 I AndroidRuntime: VM exiting with result code 0.
+12-22 02:22:30.336  2181  2870 I IntentFilterIntentOp: Verification 0 complete. Success:false. Failed hosts:solidping.io. [CONTEXT service_id=244 ]
+12-22 02:22:36.192  1652  4187 I ActivityManager: START u0 {flg=0x10000000 cmp=io.solidping.app/.MainActivity} from uid 2000
+12-22 02:22:36.235  1652  2771 I ActivityManager: Start proc 4378:io.solidping.app/u0a77 for activity io.solidping.app/.MainActivity
+12-22 02:22:36.638  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater, android.view.ViewGroup, boolean) (ActivityMainBinding.java:112)
+12-22 02:22:36.638  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater) (ActivityMainBinding.java:106)
+12-22 02:22:36.638  4378  4378 I zygote64:   at void io.solidping.app.MainActivity.onCreate(android.os.Bundle) (MainActivity.kt:55)
+12-22 02:22:36.638  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater, android.view.ViewGroup, boolean) (ActivityMainBinding.java:112)
+12-22 02:22:36.638  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater) (ActivityMainBinding.java:106)
+12-22 02:22:36.638  4378  4378 I zygote64:   at void io.solidping.app.MainActivity.onCreate(android.os.Bundle) (MainActivity.kt:55)
+12-22 02:22:36.639  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater, android.view.ViewGroup, boolean) (ActivityMainBinding.java:112)
+12-22 02:22:36.639  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater) (ActivityMainBinding.java:106)
+12-22 02:22:36.639  4378  4378 I zygote64:   at void io.solidping.app.MainActivity.onCreate(android.os.Bundle) (MainActivity.kt:55)
+12-22 02:22:36.639  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater, android.view.ViewGroup, boolean) (ActivityMainBinding.java:112)
+12-22 02:22:36.639  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater) (ActivityMainBinding.java:106)
+12-22 02:22:36.639  4378  4378 I zygote64:   at void io.solidping.app.MainActivity.onCreate(android.os.Bundle) (MainActivity.kt:55)
+12-22 02:22:36.639  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater, android.view.ViewGroup, boolean) (ActivityMainBinding.java:112)
+12-22 02:22:36.639  4378  4378 I zygote64:   at io.solidping.app.databinding.ActivityMainBinding io.solidping.app.databinding.ActivityMainBinding.inflate(android.view.LayoutInflater) (ActivityMainBinding.java:106)
+12-22 02:22:36.639  4378  4378 I zygote64:   at void io.solidping.app.MainActivity.onCreate(android.os.Bundle) (MainActivity.kt:55)
+12-22 02:22:36.716  4378  4404 E cr_VariationsUtils: Failed reading seed file "/data/user/0/io.solidping.app/app_webview/variations_seed_new": /data/user/0/io.solidping.app/app_webview/variations_seed_new (No such file or directory)
+12-22 02:22:36.716  4378  4404 E cr_VariationsUtils: Failed reading seed file "/data/user/0/io.solidping.app/app_webview/variations_seed": /data/user/0/io.solidping.app/app_webview/variations_seed (No such file or directory)
+12-22 02:22:36.728  1652  4150 I ActivityManager: Start proc 4406:com.android.chrome:webview_service/u0a44 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-22 02:22:36.734  4378  4378 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-22 02:22:36.752  4378  4378 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-22 02:22:36.820  1652  1850 I ActivityManager: Start proc 4429:com.android.chrome:sandboxed_process0/u0i0 for webview_service io.solidping.app/org.chromium.content.app.SandboxedProcessService0
+12-22 02:22:38.196  1652  1674 I ActivityManager: Displayed io.solidping.app/.MainActivity: +1s971ms
+12-22 02:22:38.327  4378  4399 W cr_CrashFileManager: /data/user/0/io.solidping.app/cache/WebView/Crash Reports does not exist or is not a directory
+12-22 02:22:39.393  1652  3359 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.solidping.app flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-22 02:22:39.393  1652  1667 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.solidping.app flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-22 02:22:39.393  1652  1667 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.solidping.app flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-22 02:22:39.393  1652  1667 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.solidping.app flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-22 02:22:39.522  2181  2739 I Icing   : doRemovePackageData io.solidping.app
+12-22 02:22:42.209  4378  4944 D ProfileInstaller: Installing profile for io.solidping.app
+12-22 02:22:42.475  4378  4378 I chatty  : uid=10077(u0_a77) io.solidping.app identical 14 lines
+12-22 02:22:49.465  5108  5116 I AndroidRuntime: NOTE: attach of thread 'Binder:5108_1' failed
+12-22 02:22:49.694  4429  4451 I chromium: [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-22 02:22:49.770  4378  4395 D WM-SystemJobScheduler: Scheduling work ID 9f971052-02da-4f23-9b79-0bc42daba851 (io.solidping.app.widget.RefreshWorker), Job ID 0
+12-22 02:22:49.991  4378  4378 D WM-WorkerWrapper: Starting work for io.solidping.app.widget.RefreshWorker
+12-22 02:22:50.225  4378  4396 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=9f971052-02da-4f23-9b79-0bc42daba851, class=io.solidping.app.widget.RefreshWorker, tags={ io.solidping.app.widget.RefreshWorker } ]
+12-22 02:22:51.521  4378  4378 I chromium: [INFO:CONSOLE(1)] "Uncaught SyntaxError: Unexpected token .", source: http://10.0.2.2:4000/d/assets/index-THgxaYAP.js (1)
+12-22 02:22:59.840  1936  1936 D ImsResolver: maybeAddedImsService, packageName: io.solidping.app
+12-22 02:22:59.842  1774  4507 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:io.solidping.app flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
