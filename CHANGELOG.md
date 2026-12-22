@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/solidping/android/compare/v0.1.0...v0.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **widget:** a layout of its own for the status widget in one or two cells ([#7](https://github.com/solidping/android/issues/7)) ([d6390ca](https://github.com/solidping/android/commit/d6390caf06987dc2cbbd49ca01a801a20a355951))
+
 ## 0.1.0 (2026-12-22)
 
 
