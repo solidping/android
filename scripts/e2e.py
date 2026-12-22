@@ -2,9 +2,10 @@
 """End-to-end test: the debug APK on an emulator, against a SolidPing server in test mode.
 
 The app connects to the server, signs in through the web page, registers for alerts, receives a real
-push over Google's push service, and draws its widgets from the session of the web page.
+push over Google's push service, draws its widgets from the session of the web page, rings through Do Not
+Disturb for an outage, acknowledges it, and signs in again through a provider in the browser.
 
-Needs a booted emulator on adb and a server on localhost:4000 (SP_RUNMODE=test).
+Needs a booted emulator on adb and a server on localhost:4000 (SP_RUNMODE=test) that signs in with scripts/oidc.py.
 Usage: scripts/e2e.py app-debug.apk        Writes screenshots/ and screenshots/logcat.txt.
 OUTDATED_WEBVIEW=1 checks instead what the app says on a phone whose web view is too old.
 """
@@ -58,12 +59,24 @@ def find(pattern, attrs=("text", "content-desc", "resource-id")):
     return next((n for n in nodes() if any(regex.search(n.get(a, "")) for a in attrs)), None)
 
 
+def dismiss_other_crash():
+    """Closes the crash dialog of another app of the emulator image. Ours fails in check_no_crash."""
+    seen = nodes()
+    crash = next((n for n in seen if re.search(r" (has stopped|keeps stopping|isn't responding)$", n.get("text", ""))), None)
+    close = next((n for n in seen if n.get("text") == "Close app"), None)
+    if crash is None or close is None or crash.get("text").startswith("SolidPing"):
+        return
+    log(f"closing a dialog of the emulator: {crash.get('text')}")
+    press(close)
+
+
 def wait(pattern, seconds=60, **kwargs):
     end = time.time() + seconds
     while time.time() < end:
         node = find(pattern, **kwargs)
         if node is not None:
             return node
+        dismiss_other_crash()
         time.sleep(1)
     screenshot("failure")
     seen = sorted({n.get("text") or n.get("content-desc") for n in nodes()} - {"", None})
@@ -71,7 +84,10 @@ def wait(pattern, seconds=60, **kwargs):
 
 
 def tap(pattern, seconds=60, **kwargs):
-    node = wait(pattern, seconds, **kwargs)
+    press(wait(pattern, seconds, **kwargs))
+
+
+def press(node):
     left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
     sh(f"input tap {(left + right) // 2} {(top + bottom) // 2}")
 
@@ -102,9 +118,90 @@ def check_no_crash():
         raise SystemExit(f"FAIL: the app crashed\n{crash}")
 
 
+def connect():
+    """The first run: chooses the server."""
+    sh(f"am start -W -n {PACKAGE}/.MainActivity")
+    wait("Connect to SolidPing")
+    screenshot("1-first-run")
+    type_into(":id/server$", APP_SERVER)
+    sh("input keyevent KEYCODE_BACK")
+    tap("^Connect$", attrs=("text",))
+
+
+def outage(token, user):
+    """Breaks a check whose escalation policy pages the user at once."""
+    policy = api("POST", "/api/v1/orgs/test/escalation-policies", {
+        "name": "Phone", "steps": [{"delaySeconds": 0, "targets": [{"type": "user", "targetUid": user}]}],
+    }, token)
+    return api("POST", "/api/v1/orgs/test/checks", {
+        "type": "tcp", "name": "Checkout", "slug": "checkout", "period": "00:00:10",
+        "confirmationPeriodSeconds": 0, "config": {"host": "localhost", "port": 1},
+        "escalationPolicyUid": policy["uid"],
+    }, token)["uid"]
+
+
+def notification(channel):
+    """The posted notification of the app on this channel, as Android describes it."""
+    records = sh("dumpsys notification --noredact", check=False).split("NotificationRecord(")
+    return next((r for r in records if f"pkg={PACKAGE} " in r and re.search(rf"channel={channel}\b", r)), None)
+
+
+def critical_alert(token, user):
+    sh("cmd notification set_dnd priority")
+    # The test alert used the same channel.
+    sh("cmd statusbar expand-notifications")
+    tap("^Clear all$", 20)
+    sh("cmd statusbar collapse")
+    check = outage(token, user)
+    end = time.time() + 120
+    while (record := notification("critical")) is None:
+        if time.time() > end:
+            screenshot("failure")
+            raise SystemExit("FAIL: the outage did not reach the phone on the critical channel")
+        time.sleep(2)
+    if "mIntercept=false" not in record:
+        raise SystemExit(f"FAIL: Do Not Disturb silenced the outage\n{record[:3000]}")
+
+    sh("cmd statusbar expand-notifications")
+    if find("^Acknowledge$") is None:
+        tap("^Expand$", 20)
+    wait("^Acknowledge$", 20)
+    screenshot("8-outage")
+    tap("^Acknowledge$")
+    end = time.time() + 60
+    path = f"/api/v1/orgs/test/incidents?checkUid={check}"
+    while not any(i.get("acknowledgedAt") for i in api("GET", path, token=token)["data"]):
+        if time.time() > end:
+            screenshot("failure")
+            raise SystemExit("FAIL: the Acknowledge button did not acknowledge the incident")
+        time.sleep(2)
+    screenshot("9-acknowledged")
+    sh("cmd statusbar collapse")
+    sh("cmd notification set_dnd off")
+
+
+def provider_sign_in(token):
+    # The sign-in page of the dashboard's root is that of the organization "default".
+    api("POST", "/api/v1/orgs", {"name": "Default", "slug": "default"}, token)
+    # Chrome's welcome screens would stand between the app and the provider.
+    sh("echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
+    sh("am set-debug-app --persistent com.android.chrome")
+    sh(f"pm clear {PACKAGE}")
+    connect()
+    tap("Acme SSO", 120)
+    # The provider approves at once; the server then asks before the app gets the session.
+    wait("Sign in to the SolidPing app on this phone as test@test.com", 120)
+    screenshot("10-confirm-in-the-browser")
+    tap("^Continue$")
+    # Offered by the app itself, once it holds a session.
+    wait("Set up alerts", 120)
+    screenshot("11-signed-in-through-a-provider")
+
+
 def main(apk):
     os.makedirs(OUT, exist_ok=True)
-    token = api("POST", "/api/v1/auth/login", {"org": "test", "email": "test@test.com", "password": "test"})["accessToken"]
+    login = api("POST", "/api/v1/auth/login", {"org": "test", "email": "test@test.com", "password": "test"})
+    token = login["accessToken"]
 
     log("install")
     for attempt in range(3):
@@ -117,18 +214,14 @@ def main(apk):
     adb("logcat", "-c", check=False)
 
     log("first run: choose the server")
-    sh(f"am start -W -n {PACKAGE}/.MainActivity")
     # The emulator images keep the web view of their time; phones update theirs from Google Play.
     if os.environ.get("OUTDATED_WEBVIEW"):
+        sh(f"am start -W -n {PACKAGE}/.MainActivity")
         wait("Update the web view of this phone")
         screenshot("1-outdated-web-view")
         check_no_crash()
         return
-    wait("Connect to SolidPing")
-    screenshot("1-first-run")
-    type_into(":id/server$", APP_SERVER)
-    sh("input keyevent KEYCODE_BACK")
-    tap("^Connect$", attrs=("text",))
+    connect()
 
     log("sign in through the web page")
     wait("^(email|.*e-mail.*|.*email.*)$", 120)
@@ -189,6 +282,12 @@ def main(apk):
     wait(r"^\d+ up · ", 90, attrs=("text",))
     time.sleep(3)
     screenshot("7-widgets")
+
+    log("an outage rings through Do Not Disturb, and is acknowledged from the notification")
+    critical_alert(token, login["user"]["uid"])
+
+    log("sign in through a provider, in the browser")
+    provider_sign_in(token)
 
     check_no_crash()
     log("all passed")

@@ -73,11 +73,20 @@ jobs:
 
       - name: SolidPing server in test mode
         run: |
-          docker run -d --name solidping -p 4000:4000 \
+          # The server reaches the test's OpenID Connect provider on localhost, the emulator on 10.0.2.2.
+          nohup scripts/oidc.py http://localhost:9998 http://10.0.2.2:9998 test@test.com >oidc.log 2>&1 &
+          docker run -d --name solidping --network host \
+            -e SP_NODE_NAME=e2e-server \
+            -e SP_BASE_URL=http://10.0.2.2:4000 \
+            -e SP_OIDC_ENABLED=true \
+            -e SP_OIDC_DISPLAY_NAME="Acme SSO" \
+            -e SP_OIDC_ISSUER_URL=http://localhost:9998 \
+            -e SP_OIDC_CLIENT_ID=solidping \
+            -e SP_OIDC_CLIENT_SECRET=e2e \
             -e SP_RUNMODE=test \
             -e SP_SERVER_RATE_LIMITING_REQUESTS_PER_MINUTE=0 \
             -e SP_SERVER_RATE_LIMITING_MAX_CONCURRENT=0 \
-            ghcr.io/fclairamb/solidping:0.73.0
+            ghcr.io/fclairamb/solidping:0.75.0
           for i in $(seq 60); do curl -sf http://localhost:4000/api/mgmt/health >/dev/null && exit 0; sleep 2; done
           docker logs solidping; exit 1
 
@@ -103,7 +112,7 @@ jobs:
 
       - name: Server log
         if: always()
-        run: docker logs solidping 2>&1 | tail -200
+        run: docker logs solidping 2>&1 | tail -200; cat oidc.log
 
       - uses: actions/upload-artifact@v7
         if: always()
