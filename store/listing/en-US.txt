@@ -16,7 +16,7 @@ ANY SERVER
 Use solidping.io, which has a free plan, or your own self-hosted SolidPing server.
 
 PRIVATE
-Alerts are encrypted between your server and your phone. No ads and no analytics in the app.
+Alerts are encrypted between your server and your phone. No ads.
 
 Alerts need an escalation policy that names you. The Acknowledge button and sign-in with Google, GitHub or SSO need SolidPing 0.74 or later.
 

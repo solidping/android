@@ -16,7 +16,7 @@ LE SERVEUR DE VOTRE CHOIX
 Utilisez solidping.io, qui propose une offre gratuite, ou votre propre serveur SolidPing.
 
 CONFIDENTIEL
-Les alertes sont chiffrées entre votre serveur et votre téléphone. Ni publicité ni mesure d'audience dans l'application.
+Les alertes sont chiffrées entre votre serveur et votre téléphone. Aucune publicité.
 
 Les alertes demandent une politique d'escalade qui vous désigne. Le bouton d'acquittement et la connexion par Google, GitHub ou SSO demandent SolidPing 0.74 ou plus récent.
 
