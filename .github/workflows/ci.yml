@@ -29,6 +29,10 @@ jobs:
       - name: Debug APK, unit tests, lint
         run: ./gradlew assembleDebug testDebugUnitTest lintDebug
 
+      - name: Lint report
+        if: always()
+        run: cat app/build/reports/lint-results-debug.txt || true
+
       - name: Release bundle builds (unsigned, R8)
         run: ./gradlew bundleRelease
 

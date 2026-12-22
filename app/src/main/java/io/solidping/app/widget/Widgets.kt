@@ -3,12 +3,14 @@ package io.solidping.app.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.Configuration
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import androidx.annotation.ColorRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -30,6 +32,7 @@ import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -205,8 +208,22 @@ private fun headline(context: Context, snapshot: Snapshot): String = when (snaps
 private fun age(startedAt: Long, now: Long): String =
     DateUtils.getRelativeTimeSpanString(startedAt, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
 
-private fun color(@ColorRes id: Int) = ColorProvider(id)
+/** A color of the app, light and dark: the launcher may not follow the app's own theme. */
+@Composable
+private fun color(@ColorRes id: Int): ColorProvider {
+    val context = LocalContext.current
+    return ColorProvider(
+        day = context.color(id, Configuration.UI_MODE_NIGHT_NO),
+        night = context.color(id, Configuration.UI_MODE_NIGHT_YES),
+    )
+}
 
+private fun Context.color(@ColorRes id: Int, night: Int): Color {
+    val mode = Configuration().apply { uiMode = night }
+    return Color(createConfigurationContext(mode).getColor(id))
+}
+
+@Composable
 private fun style(@ColorRes id: Int, size: Int, weight: FontWeight = FontWeight.Normal) =
     TextStyle(color = color(id), fontSize = size.sp, fontWeight = weight)
 
