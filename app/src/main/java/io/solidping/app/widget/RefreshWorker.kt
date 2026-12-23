@@ -13,10 +13,12 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.solidping.app.Api
+import io.solidping.app.ApiException
 import io.solidping.app.App
 import io.solidping.app.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -31,7 +33,9 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             try {
                 val api = Api(store)
                 val snapshot = withContext(Dispatchers.IO) {
-                    Snapshot.fromApi(session.org, api.checkStats(), api.openIncidents(), System.currentTimeMillis())
+                    Snapshot.fromApi(
+                        session.org, api.checkStats(), api.openIncidents(), failingChecks(api), System.currentTimeMillis(),
+                    )
                 }
                 // The user may have switched organization during the calls.
                 if (store.session?.org == session.org) store.snapshot = snapshot.toJson()
@@ -42,6 +46,14 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         }
         redraw(applicationContext)
         return Result.success()
+    }
+
+    /** The names are a bonus: a server that refuses this filter still gives the counts. */
+    private fun failingChecks(api: Api): JSONObject = try {
+        api.failingChecks()
+    } catch (e: ApiException) {
+        Log.w(App.TAG, "failing checks not listed", e)
+        JSONObject()
     }
 
     companion object {
