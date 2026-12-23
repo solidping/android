@@ -63,7 +63,7 @@
     <string name="widget_status">SolidPing status</string>
     <string name="widget_status_description">Up and down checks at a glance.</string>
     <string name="widget_incidents">SolidPing incidents</string>
-    <string name="widget_incidents_description">The incidents open right now.</string>
+    <string name="widget_incidents_description">The incidents and failing checks right now.</string>
     <string name="widget_signed_out">Open SolidPing to sign in</string>
     <string name="widget_sign_in">Sign in</string>
     <string name="widget_word_up">up</string>
@@ -77,5 +77,6 @@
     <string name="widget_no_checks">No checks yet</string>
     <string name="widget_no_incidents">No open incident</string>
     <string name="widget_counts">%1$d up · %2$s</string>
+    <string name="widget_failing">%1$s · %2$s</string>
     <string name="refresh">Refresh</string>
 </resources>

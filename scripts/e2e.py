@@ -313,11 +313,20 @@ def main(apk):
         time.sleep(3)
     sh("input keyevent KEYCODE_HOME")
     wait(r"^\d+ up · ", 90, attrs=("text",))
+    # The status widget names the failing checks of the test organization.
+    wait(r"^\d+:\d+.* · \w", 30, attrs=("text",))
     time.sleep(3)
     screenshot("7-widgets")
 
     log("the status widget in one cell")
     shrink_status_widget()
+
+    log("a tap on the status opens the failing checks")
+    tap(r"^\d+ down$", attrs=("content-desc",))
+    time.sleep(10)
+    screenshot("7-widget-tap")
+    sh("input keyevent KEYCODE_HOME")
+    time.sleep(2)
 
     log("an outage rings through Do Not Disturb, and is acknowledged from the notification")
     critical_alert(token, login["user"]["uid"])

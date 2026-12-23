@@ -77,7 +77,7 @@ object WidgetState {
 private val ROW_MIN_WIDTH = 170.dp
 
 /** Below it, [StatusTile] has no room for its word. */
-private val WORD_MIN_WIDTH = 72.dp
+private val WORD_MIN_WIDTH = 62.dp
 
 /** Below it, [StatusTile] has no room for three lines. */
 private val TILE_MIN_HEIGHT = 72.dp
@@ -92,8 +92,8 @@ class StatusWidget : GlanceAppWidget() {
         provideContent {
             val state by WidgetState.flow.collectAsState()
             val small = LocalSize.current.width < ROW_MIN_WIDTH
-            Frame(page = "/d/", small = small) {
-                val snapshot = state.snapshot
+            val snapshot = state.snapshot
+            Frame(page = snapshot?.page ?: "/d/", small = small) {
                 when {
                     snapshot == null -> Placeholder(state.signedIn, small)
                     small -> StatusTile(snapshot)
@@ -104,7 +104,7 @@ class StatusWidget : GlanceAppWidget() {
     }
 }
 
-/** The open incidents, each opening its page. */
+/** The open incidents and the other failing checks, each opening its page. */
 class IncidentsWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         WidgetState.load(context)
@@ -116,8 +116,8 @@ class IncidentsWidget : GlanceAppWidget() {
                     Placeholder(state.signedIn)
                 } else {
                     Column(GlanceModifier.fillMaxSize()) {
-                        StatusRow(snapshot)
-                        IncidentList(snapshot)
+                        StatusRow(snapshot, names = false)
+                        ProblemList(snapshot)
                     }
                 }
             }
@@ -177,23 +177,23 @@ private fun StatusTile(snapshot: Snapshot) {
     }
 }
 
+/** The status on two lines. With [names], the second one names the failing checks instead of counting the others. */
 @Composable
-private fun StatusRow(snapshot: Snapshot) {
+private fun StatusRow(snapshot: Snapshot, names: Boolean = true) {
     val context = LocalContext.current
+    val time = DateFormat.getTimeFormat(context).format(Date(snapshot.fetchedAt))
+    val detail = if (names && snapshot.failing.isNotEmpty()) {
+        // The time comes first: a long list of names is cut at its end.
+        context.getString(R.string.widget_failing, time, snapshot.failing.joinToString { it.name })
+    } else {
+        context.getString(R.string.widget_counts, snapshot.up, time)
+    }
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Dot(snapshot.level.color)
         Spacer(GlanceModifier.width(10.dp))
         Column(GlanceModifier.defaultWeight()) {
             Text(headline(context, snapshot), style = style(R.color.on_surface, 15, FontWeight.Bold), maxLines = 1)
-            Text(
-                context.getString(
-                    R.string.widget_counts,
-                    snapshot.up,
-                    DateFormat.getTimeFormat(context).format(Date(snapshot.fetchedAt)),
-                ),
-                style = style(R.color.muted, 12),
-                maxLines = 1,
-            )
+            Text(detail, style = style(R.color.muted, 12), maxLines = 1)
         }
         Image(
             ImageProvider(R.drawable.ic_refresh),
@@ -205,9 +205,10 @@ private fun StatusRow(snapshot: Snapshot) {
 }
 
 @Composable
-private fun IncidentList(snapshot: Snapshot) {
+private fun ProblemList(snapshot: Snapshot) {
     val context = LocalContext.current
-    if (snapshot.incidents.isEmpty()) {
+    val checks = snapshot.failingWithoutIncident
+    if (snapshot.incidents.isEmpty() && checks.isEmpty()) {
         Text(
             context.getString(R.string.widget_no_incidents),
             style = style(R.color.muted, 13),
@@ -217,25 +218,37 @@ private fun IncidentList(snapshot: Snapshot) {
     }
     LazyColumn(GlanceModifier.fillMaxSize().padding(top = 6.dp)) {
         items(snapshot.incidents, itemId = { it.uid.hashCode().toLong() }) { incident ->
-            val page = "/d/orgs/${snapshot.org}/incidents/${incident.uid}"
-            Row(
-                GlanceModifier.fillMaxWidth().padding(vertical = 7.dp)
-                    .clickable(actionStartActivity(MainActivity.open(context, page))),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Problem(
                 // Grey once someone is on it: the red ones are those that wait.
-                Dot(if (incident.acknowledged) R.color.muted else R.color.down)
-                Spacer(GlanceModifier.width(10.dp))
-                Text(
-                    incident.title,
-                    style = style(R.color.on_surface, 14),
-                    maxLines = 1,
-                    modifier = GlanceModifier.defaultWeight(),
-                )
-                Spacer(GlanceModifier.width(8.dp))
-                Text(age(incident.startedAt, snapshot.fetchedAt), style = style(R.color.muted, 12), maxLines = 1)
-            }
+                dot = if (incident.acknowledged) R.color.muted else R.color.down,
+                title = incident.title,
+                age = age(incident.startedAt, snapshot.fetchedAt),
+                page = "/d/orgs/${snapshot.org}/incidents/${incident.uid}",
+            )
         }
+        items(checks, itemId = { it.uid.hashCode().toLong() }) { check ->
+            Problem(
+                dot = if (check.down) R.color.down else R.color.degraded,
+                title = check.name,
+                age = age(check.since, snapshot.fetchedAt),
+                page = snapshot.checkPage(check),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Problem(@ColorRes dot: Int, title: String, age: String, page: String) {
+    Row(
+        GlanceModifier.fillMaxWidth().padding(vertical = 7.dp)
+            .clickable(actionStartActivity(MainActivity.open(LocalContext.current, page))),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Dot(dot)
+        Spacer(GlanceModifier.width(10.dp))
+        Text(title, style = style(R.color.on_surface, 14), maxLines = 1, modifier = GlanceModifier.defaultWeight())
+        Spacer(GlanceModifier.width(8.dp))
+        Text(age, style = style(R.color.muted, 12), maxLines = 1)
     }
 }
 

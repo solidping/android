@@ -5,7 +5,7 @@ The [SolidPing](https://www.solidping.io) dashboard on your phone, with what a w
 - **Critical alerts.** An outage that pages you rings with the alarm sound, shows on the lock screen, and rings
   through Do Not Disturb once you allow it. Degraded checks and updates stay quieter: each level is its own
   Android notification channel. Acknowledge from the notification.
-- **Widgets.** Checks up and down at a glance, and the list of open incidents. One sign-in serves the app and the widgets.
+- **Widgets.** Checks up and down at a glance, and the names of the failing ones, with the open incidents. One sign-in serves the app and the widgets.
 - **Any server.** solidping.io or your own.
 
 ## How alerts work

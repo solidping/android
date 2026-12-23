@@ -42,6 +42,9 @@ class Api(private val store: Store) {
 
     fun openIncidents(): JSONObject = get("incidents?state=active&with=check&size=20")
 
+    /** The checks behind the counts of [checkStats] that are not up. */
+    fun failingChecks(): JSONObject = get("checks?status=down,degraded,warning&limit=20")
+
     fun acknowledge(org: String, incidentUid: String) {
         call("POST", orgPath(org, "incidents/${encode(incidentUid)}/ack"), JSONObject())
     }
