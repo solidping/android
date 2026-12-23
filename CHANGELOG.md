@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/solidping/android/compare/v0.1.1...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **widget:** name the failing checks and open them ([#11](https://github.com/solidping/android/issues/11)) ([c4a09b6](https://github.com/solidping/android/commit/c4a09b6a6ec31a162ca12ba9480c601805a85a1b))
+
 ## [0.1.1](https://github.com/solidping/android/compare/v0.1.0...v0.1.1) (2026-12-22)
 
 
