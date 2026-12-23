@@ -113,9 +113,8 @@ class MainActivity : AppCompatActivity() {
     /** Opens what a notification, a widget or the browser asked for. */
     private fun handle(intent: Intent): Boolean {
         val server = store.server ?: return false
-        val address = intent.dataString
-        if (address != null) return finishSignIn(server, address)
-        if (!intent.hasExtra(PAGE)) return false
+        // First: a widget's intent has a page, and an address of Glance's own that is no sign-in.
+        if (!intent.hasExtra(PAGE)) return intent.dataString?.let { finishSignIn(server, it) } ?: false
         val url = ServerUrl.page(server, intent.getStringExtra(PAGE))
         // The tap of a widget on the page already shown must not reload it.
         if (ui.web.url != url) ui.web.loadUrl(url)

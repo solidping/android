@@ -314,7 +314,7 @@ def main(apk):
     sh("input keyevent KEYCODE_HOME")
     wait(r"^\d+ up · ", 90, attrs=("text",))
     # The status widget names the failing checks of the test organization.
-    wait(r"^\d+:\d+.* · \w", 30, attrs=("text",))
+    wait(r"^\D.* Check\b.* · \d+:\d+", 30, attrs=("text",))
     time.sleep(3)
     screenshot("7-widgets")
 
@@ -323,7 +323,8 @@ def main(apk):
 
     log("a tap on the status opens the failing checks")
     tap(r"^\d+ down$", attrs=("content-desc",))
-    time.sleep(10)
+    # The button of the checks page that clears its filters: the list opened filtered.
+    wait("^Reset$", 60, attrs=("text",))
     screenshot("7-widget-tap")
     sh("input keyevent KEYCODE_HOME")
     time.sleep(2)

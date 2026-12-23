@@ -183,8 +183,8 @@ private fun StatusRow(snapshot: Snapshot, names: Boolean = true) {
     val context = LocalContext.current
     val time = DateFormat.getTimeFormat(context).format(Date(snapshot.fetchedAt))
     val detail = if (names && snapshot.failing.isNotEmpty()) {
-        // The time comes first: a long list of names is cut at its end.
-        context.getString(R.string.widget_failing, time, snapshot.failing.joinToString { it.name })
+        // The names come first: on a narrow widget the time is what gets cut.
+        context.getString(R.string.widget_failing, snapshot.failing.joinToString { it.name }, time)
     } else {
         context.getString(R.string.widget_counts, snapshot.up, time)
     }
