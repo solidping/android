@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/solidping/android/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* open the app's settings from the dashboard's menu ([#15](https://github.com/solidping/android/issues/15)) ([c355f8a](https://github.com/solidping/android/commit/c355f8af6a938970d6d6d45ec8b1f0e35f571274))
+
 ## [0.2.0](https://github.com/solidping/android/compare/v0.1.1...v0.2.0) (2026-12-23)
 
 
