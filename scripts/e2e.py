@@ -349,6 +349,17 @@ def main(apk):
     log("sign in through a provider, in the browser")
     provider_sign_in(token)
 
+    if int(sh("getprop ro.build.version.sdk")) >= 33:
+        log("the app's own texts follow the language of the app")
+        sh(f"cmd locale set-app-locales {PACKAGE} --locales nl")
+        sh(f"am start -W -n {PACKAGE}/.SettingsActivity")
+        wait("^Alerts op deze telefoon$")
+        screenshot("12-dutch-settings")
+        sh("input keyevent KEYCODE_BACK")
+        sh(f"am start -W -n {PACKAGE}/.MainActivity")
+        time.sleep(15)
+        screenshot("12-dutch-dashboard")
+
     check_no_crash()
     log("all passed")
 

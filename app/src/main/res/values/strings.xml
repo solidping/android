@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SolidPing</string>
+    <string name="app_name" translatable="false">SolidPing</string>
     <string name="settings">Settings</string>
     <string name="app_settings">App settings</string>
     <string name="settings_long">Alerts and server</string>

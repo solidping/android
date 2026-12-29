@@ -24,6 +24,11 @@ android {
         versionName = appVersion
     }
 
+    androidResources {
+        // Lists the languages of res/values-* in Android's own settings (App languages, Android 13 and later).
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         buildConfig = true
         compose = true

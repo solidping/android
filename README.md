@@ -7,6 +7,7 @@ The [SolidPing](https://www.solidping.io) dashboard on your phone, with what a w
   Android notification channel. Acknowledge from the notification.
 - **Widgets.** Checks up and down at a glance, and the names of the failing ones, with the open incidents. One sign-in serves the app and the widgets.
 - **Any server.** solidping.io or your own.
+- **English and Dutch.** The dashboard itself speaks more languages.
 
 ## How alerts work
 

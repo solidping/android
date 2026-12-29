@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Instellingen</string>
+    <string name="app_settings">App-instellingen</string>
+    <string name="settings_long">Alerts en server</string>
+
+    <string name="setup_title">Verbinden met SolidPing</string>
+    <string name="setup_hint">Gebruik solidping.io of voer het adres van je eigen server in.</string>
+    <string name="server_url">Serveradres</string>
+    <string name="server_invalid">Voer een adres in zoals https://status.acme.com</string>
+    <string name="server_unreachable">Er antwoordt geen SolidPing-server op %1$s</string>
+    <string name="connect">Verbinden</string>
+
+    <string name="sign_in_old_server_title">Gebruik je e-mailadres en wachtwoord</string>
+    <string name="sign_in_old_server">Op deze server draait SolidPing %1$s. Inloggen in de app via een provider kan vanaf versie %2$s. Nog geen wachtwoord? Stel er een in via ‘Wachtwoord vergeten?’.</string>
+
+    <string name="offline_title">Kan SolidPing niet laden</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="change_server">Andere server</string>
+
+    <string name="outdated_title">Werk de webweergave van deze telefoon bij</string>
+    <string name="outdated_detail">SolidPing heeft een nieuwere Android System WebView nodig dan versie %1$s. De update is gratis op Google Play.</string>
+    <string name="outdated_update">Bijwerken</string>
+
+    <string name="alerts_title">Alerts op deze telefoon</string>
+    <string name="alerts_prompt">Krijg een melding wanneer een escalatie van de oproepdienst jou bereikt.</string>
+    <string name="alerts_enable">Alerts inschakelen</string>
+    <string name="alerts_disable">Alerts uitschakelen</string>
+    <string name="alerts_set_up">Alerts instellen</string>
+    <string name="alerts_later">Niet nu</string>
+    <string name="alerts_sign_in">Log eerst in: open SolidPing en kom daarna hier terug.</string>
+    <string name="alerts_off">Alerts staan uit.</string>
+    <string name="alerts_registering">Alerts worden ingeschakeld…</string>
+    <string name="alerts_on">Alerts staan aan voor %1$s. Een escalatiebeleid waarin jij staat, stuurt een melding naar deze telefoon.</string>
+    <string name="alerts_blocked">Android blokkeert de meldingen van deze app. Sta ze toe om alerts te krijgen.</string>
+    <string name="alerts_failed">Kan alerts niet inschakelen: %1$s</string>
+    <string name="alerts_no_service">deze telefoon heeft geen Google Play-services en geen UnifiedPush-app (zoals ntfy)</string>
+    <string name="alerts_allow">Meldingen toestaan</string>
+    <string name="alerts_test">Testalert sturen</string>
+    <string name="alerts_test_sent">Testalert verstuurd</string>
+    <string name="critical_title">Kritieke alerts</string>
+    <string name="critical_hint">Bij een storing klinkt het alarmgeluid. Sta toe dat het ook klinkt als Niet storen aanstaat.</string>
+    <string name="critical_on">Storingen klinken ook als Niet storen aanstaat.</string>
+    <string name="critical_allow">Toestaan bij Niet storen</string>
+    <string name="critical_sound">Geluid en vergrendelscherm</string>
+    <string name="server_title">Server</string>
+    <string name="server_change_warning">Als je van server wisselt, word je op deze telefoon uitgelogd en gaan de alerts uit.</string>
+    <string name="cancel">Annuleren</string>
+
+    <string name="channel_critical">Kritieke alerts</string>
+    <string name="channel_critical_description">Storingen die je nu nodig hebben. Kunnen klinken als Niet storen aanstaat.</string>
+    <string name="channel_incidents">Incidenten</string>
+    <string name="channel_incidents_description">Checks met verminderde prestaties en herinneringen.</string>
+    <string name="channel_updates">Updates</string>
+    <string name="channel_updates_description">Herstel, opmerkingen en bevestigingen.</string>
+    <string name="acknowledge">Bevestigen</string>
+    <string name="acknowledged">Bevestigd</string>
+    <string name="acknowledge_failed">Bevestigen is niet gelukt. Open het incident om het opnieuw te proberen.</string>
+
+    <string name="widgets_title">Widgets op het startscherm</string>
+    <string name="widget_add_status">Statuswidget toevoegen</string>
+    <string name="widget_add_incidents">Incidentenwidget toevoegen</string>
+    <string name="widget_status">SolidPing-status</string>
+    <string name="widget_status_description">In één oogopslag welke checks werken en welke down zijn.</string>
+    <string name="widget_incidents">SolidPing-incidenten</string>
+    <string name="widget_incidents_description">De incidenten en falende checks van dit moment.</string>
+    <string name="widget_signed_out">Open SolidPing om in te loggen</string>
+    <string name="widget_sign_in">Inloggen</string>
+    <string name="widget_word_up">OK</string>
+    <string name="widget_word_down">down</string>
+    <string name="widget_word_degraded">verminderd</string>
+    <string name="widget_word_checks">checks</string>
+    <string name="widget_loading">Laden…</string>
+    <string name="widget_all_up">Alles OK</string>
+    <string name="widget_down">%1$d down</string>
+    <string name="widget_degraded">%1$d verminderd</string>
+    <string name="widget_no_checks">Nog geen checks</string>
+    <string name="widget_no_incidents">Geen open incidenten</string>
+    <string name="widget_counts">%1$d OK · %2$s</string>
+    <string name="widget_failing">%1$s · %2$s</string>
+    <string name="refresh">Vernieuwen</string>
+</resources>
