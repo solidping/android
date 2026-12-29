@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/solidping/android/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* the app's settings (alerts, widgets, server) now open from **App settings** in the dashboard's menu, instead of only from a long press on the app icon. On the sign-in page, and on servers older than SolidPing 0.77.0, a button at the bottom right opens them. The dashboard also hides its links to the paid plans in the app. ([#15](https://github.com/solidping/android/issues/15)) ([c355f8a](https://github.com/solidping/android/commit/c355f8af6a938970d6d6d45ec8b1f0e35f571274))
+
 ## [0.2.0](https://github.com/solidping/android/compare/v0.1.1...v0.2.0) (2026-12-23)
 
 
