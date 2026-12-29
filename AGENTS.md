@@ -26,6 +26,7 @@ web page cannot do on a phone: critical alerts and home screen widgets. Not to b
 - Session tokens stay in the app's private storage: never logged, never backed up.
 - Kotlin with Android views; Compose only for the Glance widgets. No new dependency without a reason. minSdk 26.
 - Logic without Android in it (parsing, addresses, levels) is a pure Kotlin file with JUnit tests.
+- Every text is in `res/values/strings.xml` and, in the words of the dashboard, in each `res/values-*/strings.xml`.
 - Never name a real company: use `acme`. PR titles are conventional commits.
 
 ## Commands
