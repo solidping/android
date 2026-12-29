@@ -29,6 +29,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.solidping.app.databinding.ActivityMainBinding
 import io.solidping.app.push.RegistrationWorker
@@ -40,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var store: Store
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
     private var failed = false
+    private val showSettingsButton = Runnable { ui.appSettings.isVisible = true }
 
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         pendingFiles?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(it.resultCode, it.data))
@@ -70,6 +74,7 @@ class MainActivity : AppCompatActivity() {
         setUpButtons()
 
         val server = store.server
+        if (server != null) listenToMenu(server)
         when {
             server == null -> showSetup()
             savedInstanceState != null && ui.web.restoreState(savedInstanceState) != null -> Unit
@@ -106,6 +111,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        ui.root.removeCallbacks(showSettingsButton)
         ui.web.destroy()
         super.onDestroy()
     }
@@ -164,7 +170,7 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    // The page is the user's own SolidPing, and nothing is exposed to its scripts.
+    // The page is the user's own SolidPing, and its scripts reach nothing but listenToMenu.
     @SuppressLint("SetJavaScriptEnabled")
     private fun setUpWeb() {
         ui.web.settings.apply {
@@ -179,7 +185,45 @@ class MainActivity : AppCompatActivity() {
         ui.web.setDownloadListener { url, _, _, _, _ -> if (url.startsWith("http")) openInBrowser(url) }
     }
 
+    /**
+     * The dashboard's menu has an entry for the settings of this app, once it finds the object to
+     * tell it to. Only [server] gets that object, from the next page load on.
+     */
+    private fun listenToMenu(server: String) {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
+        WebViewCompat.removeWebMessageListener(ui.web, MenuMessage.JS_OBJECT)
+        WebViewCompat.addWebMessageListener(
+            ui.web,
+            MenuMessage.JS_OBJECT,
+            setOf(server),
+        ) { _, message, _, isMainFrame, _ ->
+            if (isMainFrame && message.type == WebMessageCompat.TYPE_STRING) onMenu(MenuMessage.parse(message.data))
+        }
+    }
+
+    private fun onMenu(message: MenuMessage?) {
+        when (message) {
+            MenuMessage.SHOWN -> {
+                ui.root.removeCallbacks(showSettingsButton)
+                ui.appSettings.isVisible = false
+            }
+            MenuMessage.HIDDEN -> menuIsGone()
+            MenuMessage.OPEN_SETTINGS -> openSettings()
+            null -> Unit
+        }
+    }
+
+    /** The login pages and older servers have no such entry: the app then shows a button of its own. */
+    private fun menuIsGone() {
+        ui.root.removeCallbacks(showSettingsButton)
+        // Leaves the next page the time to show its menu.
+        ui.root.postDelayed(showSettingsButton, MENU_DELAY_MS)
+    }
+
+    private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
+
     private fun setUpButtons() {
+        ui.appSettings.setOnClickListener { openSettings() }
         ui.retry.setOnClickListener { ui.web.reload() }
         ui.changeServer.setOnClickListener { showSetup() }
         ui.connect.setOnClickListener { connect() }
@@ -192,7 +236,7 @@ class MainActivity : AppCompatActivity() {
         }
         ui.alertsSetUp.setOnClickListener {
             store.alertsOffered = true
-            startActivity(Intent(this, SettingsActivity::class.java))
+            openSettings()
         }
     }
 
@@ -242,6 +286,7 @@ class MainActivity : AppCompatActivity() {
         if (store.server != server) forgetServer(this)
         store.server = server
         ui.setup.isVisible = false
+        listenToMenu(server)
         ui.web.loadUrl(ServerUrl.dashboard(server))
         ui.web.clearHistory()
     }
@@ -306,6 +351,7 @@ class MainActivity : AppCompatActivity() {
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             failed = false
             ui.progress.isVisible = true
+            menuIsGone()
         }
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -368,6 +414,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val PAGE = "page"
         private const val HTTP_SERVER_ERROR = 500
+        private const val MENU_DELAY_MS = 3_000L
 
         /** Opens the app on a page of the server: a path, or a full address ([ServerUrl.page]). */
         fun open(context: Context, page: String?): Intent = Intent(context, MainActivity::class.java)
