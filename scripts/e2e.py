@@ -257,7 +257,7 @@ def main(apk):
     # No menu here: the app shows its own button.
     wait(":id/appSettings$", 30)
     screenshot("2-sign-in")
-    type_into("^email$", "test@test.com")
+    type_into("^Email or username$", "test@test.com")
     sh("input keyevent KEYCODE_BACK")
     type_into("^password$", "test")
     sh("input keyevent KEYCODE_ENTER")
