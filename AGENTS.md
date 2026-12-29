@@ -12,7 +12,10 @@ web page cannot do on a phone: critical alerts and home screen widgets. Not to b
   notifications, widgets, sign-in and the choice of a server.
 - The web view owns the session. The native parts read it from the page's local storage (`Session.kt`), and
   renew their own access token with the refresh token, which does not rotate.
-- No JavaScript interface is exposed to the page, and the web view only shows the configured server: every other
+- The page reaches the app through `window.solidpingApp` alone, given to the server's own origin. It carries three
+  messages about the menu (`MenuMessage.kt`, `wiki/features/native-app-bridge.md` in `../solidping`): never data, never
+  another JavaScript interface. The app's settings open from the dashboard's menu, or from a button without it.
+- The web view only shows the configured server: every other
   address opens in the browser. An address from a push or an intent goes through `ServerUrl.page`.
 - Push is standard Web Push with the server's own VAPID key (UnifiedPush connector and its built-in distributor over
   Google's push service). No Firebase project, no `google-services.json`, no relay: it must work the same with a

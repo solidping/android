@@ -254,8 +254,10 @@ def main(apk):
 
     log("sign in through the web page")
     wait("^(email|.*e-mail.*|.*email.*)$", 120)
+    # No menu here: the app shows its own button.
+    wait(":id/appSettings$", 30)
     screenshot("2-sign-in")
-    type_into("^email$", "test@test.com")
+    type_into("^Email or username$", "test@test.com")
     sh("input keyevent KEYCODE_BACK")
     type_into("^password$", "test")
     sh("input keyevent KEYCODE_ENTER")
@@ -266,6 +268,18 @@ def main(apk):
     wait("Set up alerts", 120)
     time.sleep(8)
     screenshot("3-dashboard")
+
+    log("the dashboard's menu opens the settings of the app")
+    if find(":id/appSettings$") is not None:
+        raise SystemExit("FAIL: the app's own settings button is still there next to the menu")
+    tap("^Toggle Sidebar$")
+    wait("^App settings$", attrs=("text",))
+    time.sleep(1)
+    screenshot("3-menu")
+    tap("^App settings$", attrs=("text",))
+    wait("^Alerts on this phone$")
+    screenshot("3-app-settings")
+    sh("input keyevent KEYCODE_BACK")
 
     log("turn the alerts on")
     sh(f"pm grant {PACKAGE} android.permission.POST_NOTIFICATIONS", check=False)

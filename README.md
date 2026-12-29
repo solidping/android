@@ -15,8 +15,8 @@ alert for your phone and sends it through Google's push service, signed with the
 relay of ours and nothing to configure on a self-hosted server. On a phone without Google Play services, the app
 uses the [UnifiedPush](https://unifiedpush.org) app you installed, such as ntfy.
 
-An alert reaches your phone when an escalation policy names you. A test button in the app's settings (long-press the
-app icon) checks the whole path.
+An alert reaches your phone when an escalation policy names you. A test button in the app's settings (**App settings** in the
+dashboard's menu) checks the whole path.
 
 ## Server version
 
@@ -25,6 +25,9 @@ support of [solidping#1707](https://github.com/solidping/solidping/pull/1707):
 
 - signing in with Google, GitHub or an SSO provider (email and password work everywhere; the app says so on an older server);
 - the critical level and the Acknowledge button.
+
+**App settings** is in the dashboard's menu from version 0.77.0. On an older server, and on the sign-in page, a button at
+the bottom right opens the same screen.
 
 ## Known limits
 

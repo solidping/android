@@ -28,6 +28,18 @@
                 android:layout_height="wrap_content"
                 android:visibility="gone"
                 app:trackThickness="2dp" />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/appSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="16dp"
+                android:contentDescription="@string/app_settings"
+                android:src="@drawable/ic_settings"
+                android:visibility="gone"
+                app:backgroundTint="@color/tonal"
+                app:tint="@color/on_tonal" />
         </FrameLayout>
 
         <LinearLayout
