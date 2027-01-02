@@ -225,8 +225,10 @@ def status_text(pattern, seconds=60):
 
 def lock_screen(name):
     """Takes a picture of the lock screen, which must show the status."""
-    sh("input keyevent KEYCODE_SLEEP")
-    time.sleep(2)
+    # The power button locks at once; any other way to sleep leaves a few seconds without a lock.
+    sh("locksettings set-disabled false", check=False)
+    sh("input keyevent KEYCODE_POWER")
+    time.sleep(3)
     sh("input keyevent KEYCODE_WAKEUP")
     wait(r"^\d+ down$", 30, attrs=("text",))
     if not re.search(r"(mDreamingLockscreen|isKeyguardShowing|showing)=true", sh("dumpsys window", check=False)):
