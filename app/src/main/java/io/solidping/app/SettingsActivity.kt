@@ -24,7 +24,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.solidping.app.databinding.ActivitySettingsBinding
 import io.solidping.app.push.Channels
 import io.solidping.app.push.RegistrationWorker
+import io.solidping.app.push.StatusNotification
 import io.solidping.app.widget.IncidentsWidgetReceiver
+import io.solidping.app.widget.RefreshWorker
 import io.solidping.app.widget.StatusWidgetReceiver
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -37,7 +39,10 @@ class SettingsActivity : AppCompatActivity() {
     // The registration ends in the background: follow it. Android keeps only a weak reference.
     private val onChange = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> runOnUiThread(::render) }
 
-    private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { render() }
+    private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        StatusNotification.update(this)
+        render()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +62,12 @@ class SettingsActivity : AppCompatActivity() {
         ui.alertsTest.setOnClickListener { sendTest() }
         ui.criticalAllow.setOnClickListener { allowInDoNotDisturb() }
         ui.criticalSound.setOnClickListener { openChannelSettings() }
+        ui.statusWanted.setOnClickListener { setStatus(ui.statusWanted.isChecked) }
+        ui.statusNames.setOnClickListener {
+            store.statusNames = ui.statusNames.isChecked
+            StatusNotification.update(this)
+        }
+        ui.statusAllow.setOnClickListener { openNotificationSettings() }
         // Not every launcher can place a widget on request: there, only its own widget list does.
         val widgets = AppWidgetManager.getInstance(this)
         ui.widgets.isVisible = widgets.isRequestPinAppWidgetSupported
@@ -83,6 +94,8 @@ class SettingsActivity : AppCompatActivity() {
         super.onResume()
         // Back from Android's Do Not Disturb screen, perhaps with the access.
         Channels.create(this)
+        // Or from the notification settings, with the permission.
+        StatusNotification.update(this)
         render()
     }
 
@@ -108,15 +121,35 @@ class SettingsActivity : AppCompatActivity() {
         val bypass = Channels.criticalBypassesDnd(this)
         ui.criticalStatus.setText(if (bypass) R.string.critical_on else R.string.critical_hint)
         ui.criticalAllow.isVisible = !bypass
+        ui.statusWanted.isChecked = store.statusWanted
+        ui.statusNames.isChecked = store.statusNames
+        ui.statusNames.isVisible = store.statusWanted
+        ui.statusAllow.isVisible = store.statusWanted && !allowed
+        ui.statusHint.setText(if (store.statusWanted && !allowed) R.string.status_blocked else R.string.status_hint)
         ui.serverStatus.text = store.server ?: getString(R.string.setup_hint)
         ui.serverChange.isVisible = store.server != null
     }
 
     private fun enableAlerts() {
         setAlerts(true)
+        askForNotifications()
+    }
+
+    private fun askForNotifications() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    private fun setStatus(wanted: Boolean) {
+        store.statusWanted = wanted
+        StatusNotification.update(this)
+        RefreshWorker.sync(this)
+        if (wanted) {
+            RefreshWorker.now(this)
+            askForNotifications()
+        }
+        render()
     }
 
     private fun setAlerts(wanted: Boolean) {

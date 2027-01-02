@@ -184,7 +184,7 @@ private fun StatusRow(snapshot: Snapshot, names: Boolean = true) {
     val time = DateFormat.getTimeFormat(context).format(Date(snapshot.fetchedAt))
     val detail = if (names && snapshot.failing.isNotEmpty()) {
         // The names come first: on a narrow widget the time is what gets cut.
-        context.getString(R.string.widget_failing, snapshot.failing.joinToString { it.name }, time)
+        context.getString(R.string.widget_failing, snapshot.failingNames, time)
     } else {
         context.getString(R.string.widget_counts, snapshot.up, time)
     }
@@ -262,7 +262,7 @@ private fun Dot(@ColorRes id: Int) {
     )
 }
 
-private val Snapshot.Level.color: Int
+internal val Snapshot.Level.color: Int
     get() = when (this) {
         Snapshot.Level.UP -> R.color.up
         Snapshot.Level.DEGRADED -> R.color.degraded
@@ -270,7 +270,7 @@ private val Snapshot.Level.color: Int
         Snapshot.Level.EMPTY -> R.color.muted
     }
 
-private fun headline(context: Context, snapshot: Snapshot): String = when (snapshot.level) {
+internal fun headline(context: Context, snapshot: Snapshot): String = when (snapshot.level) {
     Snapshot.Level.DOWN -> context.getString(R.string.widget_down, snapshot.down)
     Snapshot.Level.DEGRADED -> context.getString(R.string.widget_degraded, snapshot.degraded)
     Snapshot.Level.EMPTY -> context.getString(R.string.widget_no_checks)
@@ -304,7 +304,7 @@ class RefreshAction : ActionCallback {
         RefreshWorker.now(context)
 }
 
-/** Keeps the periodic refresh running only while a widget exists. */
+/** Keeps the periodic refresh running while a widget exists. */
 abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
@@ -314,10 +314,15 @@ abstract class WidgetReceiver : GlanceAppWidgetReceiver() {
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        val manager = AppWidgetManager.getInstance(context)
-        val left = listOf(StatusWidgetReceiver::class.java, IncidentsWidgetReceiver::class.java)
-            .any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
-        if (!left) RefreshWorker.cancel(context)
+        RefreshWorker.sync(context)
+    }
+
+    companion object {
+        fun anyPlaced(context: Context): Boolean {
+            val manager = AppWidgetManager.getInstance(context)
+            return listOf(StatusWidgetReceiver::class.java, IncidentsWidgetReceiver::class.java)
+                .any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
+        }
     }
 }
 

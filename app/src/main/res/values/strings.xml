@@ -54,9 +54,18 @@
     <string name="channel_incidents_description">Degraded checks and reminders.</string>
     <string name="channel_updates">Updates</string>
     <string name="channel_updates_description">Recoveries, comments and acknowledgements.</string>
+    <string name="channel_status">Current status</string>
+    <string name="channel_status_description">A silent notification that stays, with the checks up and down.</string>
     <string name="acknowledge">Acknowledge</string>
     <string name="acknowledged">Acknowledged</string>
     <string name="acknowledge_failed">Could not acknowledge. Open the incident to try again.</string>
+
+    <string name="status_title">Status on the lock screen</string>
+    <string name="status_hint">A silent notification that stays, with the checks up and down. It works where the phone does not take widgets on its lock screen.</string>
+    <string name="status_blocked">Android blocks the notifications of this app. Allow them to see the status.</string>
+    <string name="status_show">Always show the status</string>
+    <string name="status_names">Show the names of failing checks</string>
+    <string name="status_up">%1$d up</string>
 
     <string name="widgets_title">Home screen widgets</string>
     <string name="widget_add_status">Add the status widget</string>

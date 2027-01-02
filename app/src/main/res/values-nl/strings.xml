@@ -53,9 +53,18 @@
     <string name="channel_incidents_description">Checks met verminderde prestaties en herinneringen.</string>
     <string name="channel_updates">Updates</string>
     <string name="channel_updates_description">Herstel, opmerkingen en bevestigingen.</string>
+    <string name="channel_status">Huidige status</string>
+    <string name="channel_status_description">Een stille melding die blijft staan, met welke checks werken en welke down zijn.</string>
     <string name="acknowledge">Bevestigen</string>
     <string name="acknowledged">Bevestigd</string>
     <string name="acknowledge_failed">Bevestigen is niet gelukt. Open het incident om het opnieuw te proberen.</string>
+
+    <string name="status_title">Status op het vergrendelscherm</string>
+    <string name="status_hint">Een stille melding die blijft staan, met welke checks werken en welke down zijn. Ze werkt ook op telefoons die geen widgets op het vergrendelscherm toelaten.</string>
+    <string name="status_blocked">Android blokkeert de meldingen van deze app. Sta ze toe om de status te zien.</string>
+    <string name="status_show">Status altijd tonen</string>
+    <string name="status_names">Namen van falende checks tonen</string>
+    <string name="status_up">%1$d OK</string>
 
     <string name="widgets_title">Widgets op het startscherm</string>
     <string name="widget_add_status">Statuswidget toevoegen</string>

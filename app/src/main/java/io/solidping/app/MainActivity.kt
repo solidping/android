@@ -35,6 +35,7 @@ import androidx.webkit.WebViewFeature
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.solidping.app.databinding.ActivityMainBinding
 import io.solidping.app.push.RegistrationWorker
+import io.solidping.app.push.StatusNotification
 import io.solidping.app.widget.RefreshWorker
 
 /** The SolidPing dashboard in a web view, plus the first-run choice of a server. */
@@ -322,6 +323,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         if (store.alertsWanted) RegistrationWorker.sync(this)
+        // Gone at once after a sign-out, even offline.
+        StatusNotification.update(this)
         RefreshWorker.now(this)
         updateOffer()
     }
@@ -434,6 +437,7 @@ class MainActivity : AppCompatActivity() {
             WebStorage.getInstance().deleteAllData()
             CookieManager.getInstance().removeAllCookies(null)
             if (hadAlerts) RegistrationWorker.sync(context)
+            StatusNotification.update(context)
             RefreshWorker.now(context)
         }
     }

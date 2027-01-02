@@ -16,13 +16,14 @@ import io.solidping.app.Api
 import io.solidping.app.ApiException
 import io.solidping.app.App
 import io.solidping.app.Store
+import io.solidping.app.push.StatusNotification
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** Fetches what the widgets show, then redraws them. */
+/** Fetches what the widgets and the status notification show, then redraws them. */
 class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val store = Store(applicationContext)
@@ -64,7 +65,10 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
         private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        /** Runs while a widget is on the home screen. */
+        /** Keeps the periodic refresh only while something shows its answer. */
+        fun sync(context: Context) =
+            if (Store(context).statusWanted || WidgetReceiver.anyPlaced(context)) schedule(context) else cancel(context)
+
         fun schedule(context: Context) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 PERIODIC,
@@ -73,7 +77,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             )
         }
 
-        fun cancel(context: Context) {
+        private fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(PERIODIC)
         }
 
@@ -86,6 +90,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         }
 
         suspend fun redraw(context: Context) {
+            StatusNotification.update(context)
             WidgetState.load(context)
             StatusWidget().updateAll(context)
             IncidentsWidget().updateAll(context)
