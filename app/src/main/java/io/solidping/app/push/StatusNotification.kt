@@ -40,6 +40,8 @@ object StatusNotification {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             // Readable without unlocking: what it is for. The names have their own setting.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            // A group of its own: Android folds the loose notifications of an app into one line, and the status with them.
+            .setGroup(Channels.STATUS)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             // The age of the answer: an old one must not pass for the present.
