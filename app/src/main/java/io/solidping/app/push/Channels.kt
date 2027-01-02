@@ -7,9 +7,10 @@ import android.media.AudioAttributes
 import android.media.RingtoneManager
 import io.solidping.app.R
 
-/** The Android notification channels, one per [Alert.Level]. */
+/** The Android notification channels: one per [Alert.Level], and the one of [StatusNotification]. */
 object Channels {
     const val CRITICAL = "critical"
+    const val STATUS = "status"
     private const val INCIDENTS = "incidents"
     private const val UPDATES = "updates"
 
@@ -56,6 +57,17 @@ object Channels {
                     context.getString(R.string.channel_updates),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ).apply { description = context.getString(R.string.channel_updates_description) },
+                // Not a low importance, which phones can keep off the lock screen: a default one without its sound.
+                NotificationChannel(
+                    STATUS,
+                    context.getString(R.string.channel_status),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = context.getString(R.string.channel_status_description)
+                    setSound(null, null)
+                    enableVibration(false)
+                    setShowBadge(false)
+                },
             ),
         )
     }

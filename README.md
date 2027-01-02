@@ -6,6 +6,8 @@ The [SolidPing](https://www.solidping.io) dashboard on your phone, with what a w
   through Do Not Disturb once you allow it. Degraded checks and updates stay quieter: each level is its own
   Android notification channel. Acknowledge from the notification.
 - **Widgets.** Checks up and down at a glance, and the names of the failing ones, with the open incidents. One sign-in serves the app and the widgets.
+- **Status on the lock screen.** A silent notification that stays, off by default, with or without the names of the failing
+  checks. For the phones that do not take the widgets of other apps on their lock screen.
 - **Any server.** solidping.io or your own.
 - **English and Dutch.** The dashboard itself speaks more languages.
 
@@ -34,7 +36,7 @@ the bottom right opens the same screen.
 
 - Passkeys are not available in the app: sign in with another method.
 - Android 8 or later, with a web view (Android System WebView) of 2023 or later: Google Play keeps it up to date.
-- Android refreshes widgets every 15 minutes at most; they also refresh on each alert and when you leave the app.
+- Android refreshes widgets and the status notification every 15 minutes at most; they also refresh on each alert and when you leave the app.
 
 ## Build
 

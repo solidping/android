@@ -48,6 +48,10 @@ data class Snapshot(
             Level.UP, Level.EMPTY -> up
         }
 
+    /** The failing checks on one line, the worst first. */
+    val failingNames: String
+        get() = failing.joinToString { it.name }
+
     /** A check can fail without an incident: degraded, or down for too short a time. */
     val failingWithoutIncident: List<FailingCheck>
         get() = failing.filter { check -> incidents.none { it.checkUid == check.uid } }

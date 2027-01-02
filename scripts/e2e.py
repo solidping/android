@@ -195,7 +195,7 @@ def critical_alert(token, user):
     if find("^Acknowledge$") is None:
         tap("^Expand$", 20)
     wait("^Acknowledge$", 20)
-    screenshot("8-outage")
+    screenshot("9-outage")
     tap("^Acknowledge$")
     end = time.time() + 60
     path = f"/api/v1/orgs/test/incidents?checkUid={check}"
@@ -204,9 +204,59 @@ def critical_alert(token, user):
             screenshot("failure")
             raise SystemExit("FAIL: the Acknowledge button did not acknowledge the incident")
         time.sleep(2)
-    screenshot("9-acknowledged")
+    screenshot("9-outage-acknowledged")
     sh("cmd statusbar collapse")
     sh("cmd notification set_dnd off")
+
+
+def status_text(pattern, seconds=60):
+    """Waits for the status notification to show this text under its title."""
+    end = time.time() + seconds
+    while True:
+        record = notification("status") or ""
+        text = re.search(r"android\.text=String \((.*)\)", record)
+        if text and re.search(pattern, text.group(1)):
+            return
+        if time.time() > end:
+            screenshot("failure")
+            raise SystemExit(f"FAIL: no status notification with {pattern!r}\n{record[:3000]}")
+        time.sleep(2)
+
+
+def lock_screen(name):
+    """Takes a picture of the lock screen, which must show the status."""
+    # The power button locks at once; any other way to sleep leaves a few seconds without a lock.
+    sh("locksettings set-disabled false", check=False)
+    sh("input keyevent KEYCODE_POWER")
+    time.sleep(3)
+    sh("input keyevent KEYCODE_WAKEUP")
+    wait(r"^\d+ down$", 30, attrs=("text",))
+    if not re.search(r"(mDreamingLockscreen|isKeyguardShowing|showing)=true", sh("dumpsys window", check=False)):
+        raise SystemExit("FAIL: the phone is not locked")
+    screenshot(name)
+    sh("wm dismiss-keyguard")
+    time.sleep(2)
+
+
+def status_notification():
+    sh(f"am start -W -n {PACKAGE}/.SettingsActivity")
+    if notification("status"):
+        raise SystemExit("FAIL: the status notification shows before it is turned on")
+    scroll_to("^Always show the status$")
+    tap("^Always show the status$")
+    status_text(r"Check\b")
+    wait("^Show the names of failing checks$")
+    screenshot("8-status-settings")
+    lock_screen("8-status-lock-screen")
+    tap("^Show the names of failing checks$")
+    status_text(r"^\d+ up$")
+    lock_screen("8-status-lock-screen-no-names")
+    tap("^Always show the status$")
+    time.sleep(3)
+    if notification("status"):
+        raise SystemExit("FAIL: the status notification stays once turned off")
+    sh("input keyevent KEYCODE_HOME")
+    time.sleep(2)
 
 
 def provider_sign_in(token):
@@ -342,6 +392,9 @@ def main(apk):
     screenshot("7-widget-tap")
     sh("input keyevent KEYCODE_HOME")
     time.sleep(2)
+
+    log("the status stays on the lock screen")
+    status_notification()
 
     log("an outage rings through Do Not Disturb, and is acknowledged from the notification")
     critical_alert(token, login["user"]["uid"])

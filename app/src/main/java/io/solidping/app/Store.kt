@@ -52,7 +52,17 @@ class Store(context: Context) {
         get() = Contact.decode(prefs.getString("contacts", null))
         set(value) = prefs.edit { putString("contacts", Contact.encode(value)) }
 
-    /** The last answer of the server, for the widgets. */
+    /** The user asked for the notification that always shows the status. */
+    var statusWanted: Boolean
+        get() = prefs.getBoolean("statusWanted", false)
+        set(value) = prefs.edit { putBoolean("statusWanted", value) }
+
+    /** That notification names the failing checks. */
+    var statusNames: Boolean
+        get() = prefs.getBoolean("statusNames", true)
+        set(value) = prefs.edit { putBoolean("statusNames", value) }
+
+    /** The last answer of the server, for the widgets and the status notification. */
     var snapshot: String? by text("snapshot")
 
     fun listen(listener: SharedPreferences.OnSharedPreferenceChangeListener) =

@@ -57,6 +57,8 @@ class SnapshotTest {
     @Test
     fun `lists the failing checks, the worst first`() {
         assertEquals(listOf("API", "blog", "Shop"), snapshot().failing.map { it.name })
+        assertEquals("API, blog, Shop", snapshot().failingNames)
+        assertEquals("", snapshot().copy(failing = emptyList()).failingNames)
         assertEquals(1_000L, snapshot().failing[0].since)
         assertEquals(listOf("c2", "c1"), snapshot().failingWithoutIncident.map { it.uid })
     }

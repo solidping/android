@@ -2,6 +2,7 @@ package io.solidping.app
 
 import android.app.Application
 import io.solidping.app.push.Channels
+import io.solidping.app.push.StatusNotification
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -9,6 +10,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Channels.create(this)
+        // A restart of the phone or an update of the app removed it.
+        StatusNotification.update(this)
     }
 
     companion object {
