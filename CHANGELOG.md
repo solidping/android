@@ -5,8 +5,8 @@
 
 ### Features
 
-* keep the status on the lock screen with a notification ([#19](https://github.com/solidping/android/issues/19)) ([f85f240](https://github.com/solidping/android/commit/f85f2400001834100a7e0da47b86de9a9782f48d))
-* speak Dutch ([#17](https://github.com/solidping/android/issues/17)) ([3c7d203](https://github.com/solidping/android/commit/3c7d2036c4542e8174842337636aec830aad6ca3))
+* the status can now stay on the lock screen, as a silent notification with the checks up and down and the names of the failing ones. It is for the phones that do not take the widgets of other apps there. Turn it on in **App settings**, **Status on the lock screen**; a second setting hides the names. ([#19](https://github.com/solidping/android/issues/19)) ([f85f240](https://github.com/solidping/android/commit/f85f2400001834100a7e0da47b86de9a9782f48d))
+* the app's own texts (setup, settings, alerts, widgets, notifications) are now in Dutch on a phone set to Dutch. On Android 13 and later, the language can also be chosen for this app alone in the phone's settings. ([#17](https://github.com/solidping/android/issues/17)) ([3c7d203](https://github.com/solidping/android/commit/3c7d2036c4542e8174842337636aec830aad6ca3))
 
 ## [0.3.0](https://github.com/solidping/android/compare/v0.2.0...v0.3.0) (2026-12-29)
 
