@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/solidping/android/compare/v0.3.0...v0.4.0) (2027-01-02)
+
+
+### Features
+
+* keep the status on the lock screen with a notification ([#19](https://github.com/solidping/android/issues/19)) ([f85f240](https://github.com/solidping/android/commit/f85f2400001834100a7e0da47b86de9a9782f48d))
+* speak Dutch ([#17](https://github.com/solidping/android/issues/17)) ([3c7d203](https://github.com/solidping/android/commit/3c7d2036c4542e8174842337636aec830aad6ca3))
+
 ## [0.3.0](https://github.com/solidping/android/compare/v0.2.0...v0.3.0) (2026-12-29)
 
 
